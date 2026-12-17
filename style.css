@@ -264,6 +264,24 @@ li input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-co
 li.concluida span { text-decoration: line-through; color: var(--texto-suave); }
 #lista-tarefas { margin-top: 0.5rem; }
 
+/* ---------- Avisos de "nada por aqui" ---------- */
+li.vazio,
+#grafico li.vazio {
+  grid-column: 1 / -1; /* no gráfico, ocupa as 7 colunas */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--texto-suave);
+  background: var(--fundo);
+  border: 2px dashed var(--lavanda);
+  border-radius: var(--raio-pequeno);
+}
+li.vazio strong { color: var(--texto); }
+
 /* ---------- Telas pequenas (celular) ---------- */
 @media (max-width: 36rem) {
   body {

@@ -47,11 +47,11 @@ const TEXTOS = {
     metaTexto: '{porcentagem}% da meta de {meta}h',
     umDia: '1 dia',
     dias: '{dias} dias',
-    semMateriaAcompanhar: 'Adicione uma matéria para acompanhar.',
+    semMateriaAcompanhar: 'Cadastre uma matéria na aba Matérias para acompanhar a semana.',
     atrasada: ' (atrasada)',
-    semItens: 'Nenhuma tarefa ou prova cadastrada.',
+    semItens: 'Adicione sua primeira tarefa ou prova no formulário acima.',
     confirmarRemoverItem: 'Remover este item?',
-    semPrazos: 'Nenhum prazo pendente.',
+    semPrazos: 'As tarefas e provas com data aparecem aqui.',
     pareCronometro: 'Pare o cronômetro antes de remover esta matéria.',
     confirmarRemoverMateria: 'Remover "{materia}"? O tempo já estudado continua contando nos totais.',
     semMateria: 'Sem matéria',
@@ -77,6 +77,9 @@ const TEXTOS = {
     fasePausa: 'Pausa: levante, beba água e descanse os olhos',
     fimDaPausa: 'Pausa encerrada. Inicie o próximo foco quando quiser',
     pularPausa: 'Pular pausa',
+    nadaAinda: 'Nada por aqui ainda',
+    semMaterias: 'Cadastre sua primeira matéria no campo acima. 📚',
+    semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui. ⏱️',
   },
   en: {
     titulo: 'Study Tracker',
@@ -111,11 +114,11 @@ const TEXTOS = {
     metaTexto: '{porcentagem}% of the {meta}h goal',
     umDia: '1 day',
     dias: '{dias} days',
-    semMateriaAcompanhar: 'Add a subject to track.',
+    semMateriaAcompanhar: 'Add a subject in the Subjects tab to track your week.',
     atrasada: ' (overdue)',
-    semItens: 'No tasks or exams yet.',
+    semItens: 'Add your first task or exam using the form above.',
     confirmarRemoverItem: 'Remove this item?',
-    semPrazos: 'No pending deadlines.',
+    semPrazos: 'Tasks and exams with a date show up here.',
     pareCronometro: 'Stop the timer before removing this subject.',
     confirmarRemoverMateria: 'Remove "{materia}"? Time already studied still counts in the totals.',
     semMateria: 'No subject',
@@ -141,6 +144,9 @@ const TEXTOS = {
     fasePausa: 'Break: stand up, drink water and rest your eyes',
     fimDaPausa: 'Break is over. Start the next focus when you are ready',
     pularPausa: 'Skip break',
+    nadaAinda: 'Nothing here yet',
+    semMaterias: 'Add your first subject in the field above. 📚',
+    semEstudo: 'Start a timer in the Focus tab and your chart shows up here. ⏱️',
   },
 };
 
@@ -339,7 +345,8 @@ function atualizarGrafico() {
     coluna.append(criarElemento("small", formatarTempo(dia.segundos)), area, criarElemento("span", dia.nome));
     return coluna;
   });
-  pegarElemento("grafico").replaceChildren(...colunas);
+  const estudouNaSemana = dias.some((dia) => dia.segundos > 0);
+  preencherLista("grafico", estudouNaSemana ? colunas : [], traduzir("semEstudo"));
 }
 
 // Mostra quanto cada matéria contribuiu para a meta da semana
@@ -366,9 +373,17 @@ function atualizarProgressoDasMaterias() {
   preencherLista("progresso-materias", itens, traduzir("semMateriaAcompanhar"));
 }
 
-// Coloca os itens na lista ou, se não houver nenhum, um aviso
-function preencherLista(id, itens, avisoDeListaVazia) {
-  const conteudo = itens.length ? itens : [criarElemento("li", avisoDeListaVazia)];
+// Aviso amigável para quando ainda não há nada para mostrar
+function criarAvisoDeVazio(dica) {
+  const aviso = document.createElement("li");
+  aviso.className = "vazio";
+  aviso.append(criarElemento("strong", traduzir("nadaAinda")), criarElemento("span", dica));
+  return aviso;
+}
+
+// Coloca os itens na lista ou, se não houver nenhum, o aviso
+function preencherLista(id, itens, dica) {
+  const conteudo = itens.length ? itens : [criarAvisoDeVazio(dica)];
   pegarElemento(id).replaceChildren(...conteudo);
 }
 
@@ -447,7 +462,7 @@ function atualizarListaDeMaterias() {
     item.append(criarElemento("span", texto), criarBotaoRemover(() => removerMateria(nomeDaMateria)));
     return item;
   });
-  pegarElemento("lista-materias").replaceChildren(...itens);
+  preencherLista("lista-materias", itens, traduzir("semMaterias"));
 }
 
 function removerMateria(nomeDaMateria) {
