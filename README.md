@@ -15,17 +15,14 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 
 ## Funcionalidades
 
-- Interface em abas: Visão geral, Estudar, Tarefas, Matérias e Histórico
+- Interface em abas: Visão geral, Foco, Matérias, e Tarefas e provas
 - Cadastro de matérias, com o tempo total de cada uma
 - Cronômetro, que continua contando se a página for recarregada
-- Registro manual de sessões de estudo
-- Tempo de hoje, da semana (começando na segunda) e total
+- Tempo de hoje e da semana (começando na segunda)
 - Meta semanal em horas
 - Visão geral: hoje, semana comparada à meta, sequência de dias e tarefas pendentes
 - Gráfico dos últimos 7 dias e progresso de cada matéria na semana
-- Tarefas com prazo opcional e lista dos próximos prazos
-- Histórico de sessões
-- Exportação e importação de backup em JSON
+- Tarefas com prazo opcional, provas com data e lista dos próximos prazos
 
 ## Onde os dados ficam
 
@@ -33,7 +30,6 @@ Os dados são salvos no `localStorage` do navegador. Não há servidor nem login
 
 - Outro navegador ou computador não enxerga os mesmos dados.
 - Limpar os dados de navegação apaga os registros.
-- Use **Exportar dados** de vez em quando para guardar um backup.
 
 ## Arquivos
 

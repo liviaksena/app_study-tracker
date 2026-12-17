@@ -8,7 +8,7 @@ const pegarElemento = (id) => document.getElementById(id);
 //   materias: lista de nomes, ex.: ["Matemática", "Inglês"]
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
 //   meta:     horas de estudo desejadas por semana
-//   tarefas:  lista de { id, titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
+//   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
 //   timer:    null (parado) ou { materia, inicio (em milissegundos) }
 let estado = carregarDados();
 
@@ -92,7 +92,6 @@ function atualizarTela() {
   atualizarPrazos();
   atualizarListaDeMaterias();
   atualizarSelecoesDeMateria();
-  atualizarHistorico();
   atualizarControlesDoTimer();
 }
 
@@ -107,7 +106,6 @@ function atualizarResumoEMeta() {
 
   pegarElemento("total-hoje").textContent = formatarTempo(somarSegundos(sessoesDeHoje));
   pegarElemento("total-semana").textContent = formatarTempo(segundosDaSemana);
-  pegarElemento("total-geral").textContent = formatarTempo(somarSegundos(estado.sessoes));
 
   const segundosDaMeta = estado.meta * 3600;
   const porcentagem = Math.round((segundosDaSemana / segundosDaMeta) * 100);
@@ -208,6 +206,8 @@ function formatarDataBrasileira(data) {
 
 function descreverTarefa(tarefa) {
   const partes = [tarefa.titulo];
+  // Itens antigos não têm "tipo" e são tratados como tarefa
+  if (tarefa.tipo === "prova") partes.unshift("📝 Prova");
   if (tarefa.materia) partes.push(tarefa.materia);
   if (tarefa.prazo) {
     const atrasada = !tarefa.concluida && tarefa.prazo < formatarDataLocal();
@@ -242,11 +242,11 @@ function atualizarTarefas() {
     item.append(rotulo, criarBotaoRemover(() => removerTarefa(tarefa.id)));
     return item;
   });
-  preencherLista("lista-tarefas", itens, "Nenhuma tarefa cadastrada.");
+  preencherLista("lista-tarefas", itens, "Nenhuma tarefa ou prova cadastrada.");
 }
 
 function removerTarefa(idDaTarefa) {
-  if (!confirm("Remover esta tarefa?")) return;
+  if (!confirm("Remover este item?")) return;
   estado.tarefas = estado.tarefas.filter((tarefa) => tarefa.id !== idDaTarefa);
   salvarDados();
 }
@@ -277,7 +277,7 @@ function removerMateria(nomeDaMateria) {
   if (estado.timer?.materia === nomeDaMateria) {
     return alert("Pare o cronômetro antes de remover esta matéria.");
   }
-  if (!confirm(`Remover "${nomeDaMateria}"? O histórico dela continua salvo.`)) return;
+  if (!confirm(`Remover "${nomeDaMateria}"? O tempo já estudado continua contando nos totais.`)) return;
   estado.materias = estado.materias.filter((materia) => materia !== nomeDaMateria);
   salvarDados();
 }
@@ -292,42 +292,11 @@ function atualizarSelecoesDeMateria() {
   );
   if (estado.materias.includes(materiaDaTarefa)) caixaDaTarefa.value = materiaDaTarefa;
 
-  for (const caixa of [pegarElemento("materia-timer"), pegarElemento("materia-manual")]) {
-    const escolhaAnterior = caixa.value;
-    caixa.replaceChildren(...estado.materias.map((materia) => new Option(materia, materia)));
-    if (estado.materias.includes(escolhaAnterior)) caixa.value = escolhaAnterior;
-    if (!estado.materias.length) caixa.add(new Option("Adicione uma matéria", ""));
-  }
-}
-
-function atualizarHistorico() {
-  // Copia a lista e ordena da sessão mais recente para a mais antiga
-  const sessoesOrdenadas = [...estado.sessoes].sort(
-    (primeira, segunda) => segunda.data.localeCompare(primeira.data) || segunda.id - primeira.id
-  );
-
-  const linhas = sessoesOrdenadas.map((sessao) => {
-    const celulaDoBotao = document.createElement("td");
-    celulaDoBotao.append(criarBotaoRemover(() => removerSessao(sessao.id)));
-
-    const linha = document.createElement("tr");
-    linha.append(
-      criarElemento("td", formatarDataBrasileira(sessao.data)),
-      criarElemento("td", sessao.materia),
-      criarElemento("td", formatarTempo(sessao.segundos)),
-      celulaDoBotao
-    );
-    return linha;
-  });
-
-  pegarElemento("historico").replaceChildren(...linhas);
-  pegarElemento("vazio").hidden = estado.sessoes.length > 0;
-}
-
-function removerSessao(idDaSessao) {
-  if (!confirm("Remover esta sessão?")) return;
-  estado.sessoes = estado.sessoes.filter((sessao) => sessao.id !== idDaSessao);
-  salvarDados();
+  const caixa = pegarElemento("materia-timer");
+  const escolhaAnterior = caixa.value;
+  caixa.replaceChildren(...estado.materias.map((materia) => new Option(materia, materia)));
+  if (estado.materias.includes(escolhaAnterior)) caixa.value = escolhaAnterior;
+  if (!estado.materias.length) caixa.add(new Option("Adicione uma matéria", ""));
 }
 
 /* ---------- Abas ---------- */
@@ -354,8 +323,8 @@ function atualizarControlesDoTimer() {
   pegarElemento("btn-timer").textContent = estado.timer ? "Parar e salvar" : "Iniciar";
   caixaDeMateria.disabled = Boolean(estado.timer);
   if (estado.timer) caixaDeMateria.value = estado.timer.materia;
-  // Marca a aba "Estudar" enquanto o cronômetro está rodando
-  document.querySelector('[data-aba="estudar"]').classList.toggle("rodando", Boolean(estado.timer));
+  // Marca a aba "Foco" enquanto o cronômetro está rodando
+  document.querySelector('[data-aba="foco"]').classList.toggle("rodando", Boolean(estado.timer));
   atualizarRelogio();
 }
 
@@ -394,69 +363,6 @@ function pararTimer() {
   salvarDados();
 }
 
-/* ---------- Backup ---------- */
-
-function exportarDados() {
-  const conteudo = JSON.stringify(estado, null, 2);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
-  link.download = `estudos-${formatarDataLocal()}.json`;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
-// Confere se o arquivo importado tem o formato esperado
-function backupEhValido(dados) {
-  const materiasOk =
-    Array.isArray(dados?.materias) && dados.materias.every((materia) => typeof materia === "string");
-
-  const sessoesOk =
-    Array.isArray(dados?.sessoes) &&
-    dados.sessoes.every(
-      (sessao) =>
-        typeof sessao?.materia === "string" &&
-        typeof sessao.data === "string" &&
-        Number.isFinite(sessao.segundos) &&
-        Number.isFinite(sessao.id)
-    );
-
-  const timerOk =
-    dados?.timer === null ||
-    (typeof dados?.timer?.materia === "string" && Number.isFinite(dados.timer.inicio));
-
-  // Backups antigos não têm tarefas, por isso a lista é opcional
-  const tarefasOk =
-    dados?.tarefas === undefined ||
-    (Array.isArray(dados.tarefas) &&
-      dados.tarefas.every(
-        (tarefa) =>
-          typeof tarefa?.titulo === "string" &&
-          typeof tarefa.materia === "string" &&
-          typeof tarefa.prazo === "string" &&
-          typeof tarefa.concluida === "boolean" &&
-          Number.isFinite(tarefa.id)
-      ));
-
-  return materiasOk && sessoesOk && timerOk && tarefasOk && dados.meta > 0;
-}
-
-async function importarDados(evento) {
-  const arquivo = evento.target.files[0];
-  if (!arquivo) return;
-  try {
-    const dados = JSON.parse(await arquivo.text());
-    if (!backupEhValido(dados)) throw new Error("formato inválido");
-    if (confirm("Substituir os dados atuais pelos do arquivo?")) {
-      estado = { ...criarDadosIniciais(), ...dados };
-      salvarDados();
-    }
-  } catch {
-    alert("Não consegui ler esse arquivo de backup.");
-  }
-  // Limpa o campo para permitir importar o mesmo arquivo de novo
-  evento.target.value = "";
-}
-
 /* ---------- Eventos (o que acontece quando o usuário faz algo) ---------- */
 
 pegarElemento("btn-timer").onclick = () => {
@@ -477,19 +383,6 @@ pegarElemento("form-materia").onsubmit = (evento) => {
   salvarDados();
 };
 
-pegarElemento("form-manual").onsubmit = (evento) => {
-  evento.preventDefault();
-  const materia = pegarElemento("materia-manual").value;
-  if (!materia) return alert("Adicione uma matéria primeiro.");
-
-  const data = pegarElemento("data-manual").value;
-  const minutos = Number(pegarElemento("minutos-manual").value);
-  adicionarSessao(materia, data, minutos * 60);
-
-  pegarElemento("minutos-manual").value = "";
-  salvarDados();
-};
-
 pegarElemento("form-tarefa").onsubmit = (evento) => {
   evento.preventDefault();
   const titulo = pegarElemento("titulo-tarefa").value.trim();
@@ -497,23 +390,28 @@ pegarElemento("form-tarefa").onsubmit = (evento) => {
 
   estado.tarefas.push({
     id: Date.now(),
+    tipo: pegarElemento("tipo-tarefa").value,
     titulo,
     materia: pegarElemento("materia-tarefa").value,
     prazo: pegarElemento("prazo-tarefa").value,
     concluida: false,
   });
   evento.target.reset();
+  exigirDataDaProva();
   salvarDados();
 };
+
+// Prova precisa de data; em tarefa ela é opcional
+function exigirDataDaProva() {
+  pegarElemento("prazo-tarefa").required = pegarElemento("tipo-tarefa").value === "prova";
+}
+pegarElemento("tipo-tarefa").onchange = exigirDataDaProva;
 
 pegarElemento("meta").onchange = (evento) => {
   const horas = Number(evento.target.value);
   if (horas > 0) estado.meta = horas;
   salvarDados();
 };
-
-pegarElemento("btn-exportar").onclick = exportarDados;
-pegarElemento("arquivo").onchange = importarDados;
 
 window.addEventListener("hashchange", mostrarAba);
 
@@ -525,7 +423,6 @@ window.addEventListener("storage", () => {
 
 /* ---------- Início do app ---------- */
 
-pegarElemento("data-manual").value = formatarDataLocal();
 setInterval(atualizarRelogio, 1000);
 mostrarAba();
 

@@ -12,10 +12,9 @@
 
     <nav aria-label="Abas">
       <a href="#geral" data-aba="geral">Visão geral</a>
-      <a href="#estudar" data-aba="estudar">Estudar</a>
-      <a href="#tarefas" data-aba="tarefas">Tarefas</a>
+      <a href="#foco" data-aba="foco">Foco</a>
       <a href="#materias" data-aba="materias">Matérias</a>
-      <a href="#historico" data-aba="historico">Histórico</a>
+      <a href="#tarefas" data-aba="tarefas">Tarefas e provas</a>
     </nav>
 
     <div class="aba" id="aba-geral">
@@ -27,7 +26,7 @@
           <small id="meta-texto"></small>
         </div>
         <div><span>Sequência</span><strong id="sequencia">0 dias</strong></div>
-        <div><span>Tarefas pendentes</span><strong id="pendentes">0</strong></div>
+        <div><span>Pendências</span><strong id="pendentes">0</strong></div>
       </section>
 
       <section>
@@ -46,32 +45,26 @@
       </section>
     </div>
 
-    <div class="aba" id="aba-estudar" hidden>
+    <div class="aba" id="aba-foco" hidden>
       <section>
         <h2>Cronômetro</h2>
         <select id="materia-timer" aria-label="Matéria do cronômetro"></select>
         <output id="relogio">00:00:00</output>
         <button id="btn-timer" type="button">Iniciar</button>
       </section>
-
-      <section>
-        <h2>Registrar manualmente</h2>
-        <form id="form-manual">
-          <select id="materia-manual" aria-label="Matéria" required></select>
-          <input id="data-manual" type="date" aria-label="Data" required>
-          <input id="minutos-manual" type="number" min="1" max="1440" placeholder="Minutos" required>
-          <button>Salvar</button>
-        </form>
-      </section>
     </div>
 
     <div class="aba" id="aba-tarefas" hidden>
       <section>
-        <h2>Tarefas</h2>
+        <h2>Tarefas e provas</h2>
         <form id="form-tarefa">
-          <input id="titulo-tarefa" placeholder="Ex.: Lista de exercícios" aria-label="Tarefa" maxlength="80" required>
-          <select id="materia-tarefa" aria-label="Matéria da tarefa"></select>
-          <input id="prazo-tarefa" type="date" aria-label="Prazo (opcional)">
+          <select id="tipo-tarefa" aria-label="Tipo">
+            <option value="tarefa">Tarefa</option>
+            <option value="prova">Prova</option>
+          </select>
+          <input id="titulo-tarefa" placeholder="Ex.: Lista de exercícios" aria-label="Título" maxlength="80" required>
+          <select id="materia-tarefa" aria-label="Matéria"></select>
+          <input id="prazo-tarefa" type="date" aria-label="Data">
           <button>Adicionar</button>
         </form>
         <ul id="lista-tarefas"></ul>
@@ -93,24 +86,6 @@
         <label>Horas por semana
           <input id="meta" type="number" min="1" max="168" step="1">
         </label>
-      </section>
-    </div>
-
-    <div class="aba" id="aba-historico" hidden>
-      <section>
-        <h2>Histórico</h2>
-        <p>Total estudado: <strong id="total-geral">0min</strong></p>
-        <table>
-          <thead><tr><th>Data</th><th>Matéria</th><th>Tempo</th><th></th></tr></thead>
-          <tbody id="historico"></tbody>
-        </table>
-        <p id="vazio">Nenhuma sessão registrada ainda.</p>
-      </section>
-
-      <section>
-        <h2>Backup</h2>
-        <button id="btn-exportar" type="button">Exportar dados</button>
-        <label>Importar: <input id="arquivo" type="file" accept=".json,application/json"></label>
       </section>
     </div>
   </main>
