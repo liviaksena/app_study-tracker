@@ -12,6 +12,8 @@
   --pessego: #ffe3d3;
   --azul: #dcebfb;
   --rosa: #fbdde6;
+  --rosa-forte: #f6c6d5;
+  --borda: #ddd7ef;
 
   --raio-grande: 20px;
   --raio-pequeno: 12px;
@@ -19,6 +21,28 @@
 
   color-scheme: light;
   font-family: system-ui, sans-serif;
+}
+
+/* ---------- Cores do modo escuro (as mesmas variáveis, com outros valores) ---------- */
+:root[data-tema="escuro"] {
+  --fundo: #1c1a26;
+  --cartao: #272435;
+  --texto: #ece9f7;
+  --texto-suave: #b4aecd;
+
+  --lavanda: #5b4d93;
+  --lavanda-escura: #7565b5;
+  --lavanda-clara: #363150;
+  --menta: #244a3b;
+  --pessego: #573a2c;
+  --azul: #263f59;
+  --rosa: #57303f;
+  --rosa-forte: #6e3c50;
+  --borda: #454060;
+
+  --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark; /* deixa calendário e listas do navegador escuros */
 }
 
 /* A largura e a altura passam a incluir o espaçamento interno e a borda */
@@ -65,6 +89,23 @@ h2 { margin: 0 0 1.25rem; font-size: 1.15rem; }
 }
 #menu-idioma button { background: none; }
 #menu-idioma button[aria-pressed="true"] { background: var(--lavanda); }
+
+/* ---------- Botão de tema (ao lado do idioma) ---------- */
+#btn-tema {
+  position: absolute;
+  top: 0.75rem;
+  right: 4.25rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+  font-size: 1.4rem;
+}
+#btn-tema:hover { background: var(--lavanda-clara); }
 
 /* ---------- Abas ---------- */
 nav {
@@ -157,7 +198,7 @@ input, select, button {
 
 input, select {
   background: var(--fundo);
-  border: 1px solid #ddd7ef;
+  border: 1px solid var(--borda);
 }
 form input, form select { flex: 1 1 10rem; }
 
@@ -182,7 +223,7 @@ li button, td button {
   font-size: 0.85rem;
   background: var(--rosa);
 }
-li button:hover, td button:hover { background: #f6c6d5; }
+li button:hover, td button:hover { background: var(--rosa-forte); }
 
 li > span { min-width: 0; overflow-wrap: anywhere; }
 li button { flex: none; }

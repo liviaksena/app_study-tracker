@@ -80,6 +80,8 @@ const TEXTOS = {
     nadaAinda: 'Nada por aqui ainda',
     semMaterias: 'Cadastre sua primeira matéria no campo acima. 📚',
     semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui. ⏱️',
+    ativarEscuro: 'Ativar modo escuro',
+    ativarClaro: 'Ativar modo claro',
   },
   en: {
     titulo: 'Study Tracker',
@@ -147,6 +149,8 @@ const TEXTOS = {
     nadaAinda: 'Nothing here yet',
     semMaterias: 'Add your first subject in the field above. 📚',
     semEstudo: 'Start a timer in the Focus tab and your chart shows up here. ⏱️',
+    ativarEscuro: 'Switch to dark mode',
+    ativarClaro: 'Switch to light mode',
   },
 };
 
@@ -156,6 +160,7 @@ const TEXTOS = {
 //   idioma:   "pt-BR" ou "en"
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
+//   tema:     "claro", "escuro" ou "" (segue o aparelho)
 //   modoTimer: "livre" ou "pomodoro"
 //   timer:    null (parado) ou { materia, inicio (em milissegundos), fase }
 //             fase: "livre", "foco" ou "pausa"
@@ -164,7 +169,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre" };
+  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
 }
 
 function carregarDados() {
@@ -212,6 +217,27 @@ function traduzirPagina() {
   for (const botao of document.querySelectorAll("[data-idioma]")) {
     botao.setAttribute("aria-pressed", String(botao.dataset.idioma === estado.idioma));
   }
+}
+
+/* ---------- Tema claro e escuro ---------- */
+
+// Se você ainda não escolheu, usa o tema do computador ou celular
+function temaAtual() {
+  if (estado.tema) return estado.tema;
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+}
+
+// O CSS troca as cores de acordo com o atributo data-tema
+function aplicarTema() {
+  const escuro = temaAtual() === "escuro";
+  document.documentElement.dataset.tema = temaAtual();
+
+  // O ícone mostra para qual modo o botão vai mudar
+  const botao = pegarElemento("btn-tema");
+  const descricao = traduzir(escuro ? "ativarClaro" : "ativarEscuro");
+  botao.textContent = escuro ? "☀️" : "🌙";
+  botao.title = descricao;
+  botao.setAttribute("aria-label", descricao);
 }
 
 /* ---------- Funções de apoio ---------- */
@@ -265,6 +291,7 @@ function adicionarSessao(materia, data, segundos) {
 
 function atualizarTela() {
   traduzirPagina();
+  aplicarTema();
   atualizarResumoEMeta();
   atualizarGrafico();
   atualizarProgressoDasMaterias();
@@ -762,6 +789,11 @@ for (const botao of document.querySelectorAll("[data-idioma]")) {
 pegarElemento("btn-exemplo").onclick = () => {
   if (temExemplo()) removerExemplo();
   else carregarExemplo();
+  salvarDados();
+};
+
+pegarElemento("btn-tema").onclick = () => {
+  estado.tema = temaAtual() === "escuro" ? "claro" : "escuro";
   salvarDados();
 };
 
