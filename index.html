@@ -10,61 +10,109 @@
   <main>
     <h1>Controle de Estudos</h1>
 
-    <section class="resumo">
-      <div><span>Hoje</span><strong id="total-hoje">0min</strong></div>
-      <div><span>Esta semana</span><strong id="total-semana">0min</strong></div>
-      <div><span>Total</span><strong id="total-geral">0min</strong></div>
-    </section>
+    <nav aria-label="Abas">
+      <a href="#geral" data-aba="geral">Visão geral</a>
+      <a href="#estudar" data-aba="estudar">Estudar</a>
+      <a href="#tarefas" data-aba="tarefas">Tarefas</a>
+      <a href="#materias" data-aba="materias">Matérias</a>
+      <a href="#historico" data-aba="historico">Histórico</a>
+    </nav>
 
-    <section>
-      <h2>Meta semanal</h2>
-      <label>Horas por semana
-        <input id="meta" type="number" min="1" max="168" step="1">
-      </label>
-      <progress id="progresso" max="100" value="0"></progress>
-      <p id="meta-texto"></p>
-    </section>
+    <div class="aba" id="aba-geral">
+      <section class="resumo" aria-label="Visão geral">
+        <div><span>Hoje</span><strong id="total-hoje">0min</strong></div>
+        <div>
+          <span>Semana</span><strong id="total-semana">0min</strong>
+          <progress id="progresso" max="100" value="0" aria-label="Progresso da meta semanal"></progress>
+          <small id="meta-texto"></small>
+        </div>
+        <div><span>Sequência</span><strong id="sequencia">0 dias</strong></div>
+        <div><span>Tarefas pendentes</span><strong id="pendentes">0</strong></div>
+      </section>
 
-    <section>
-      <h2>Matérias</h2>
-      <form id="form-materia">
-        <input id="nova-materia" placeholder="Ex.: Matemática" maxlength="40" required>
-        <button>Adicionar</button>
-      </form>
-      <ul id="lista-materias"></ul>
-    </section>
+      <section>
+        <h2>Últimos 7 dias</h2>
+        <ol id="grafico"></ol>
+      </section>
 
-    <section>
-      <h2>Cronômetro</h2>
-      <select id="materia-timer" aria-label="Matéria do cronômetro"></select>
-      <output id="relogio">00:00:00</output>
-      <button id="btn-timer" type="button">Iniciar</button>
-    </section>
+      <section>
+        <h2>Matérias nesta semana</h2>
+        <ul id="progresso-materias"></ul>
+      </section>
 
-    <section>
-      <h2>Registrar manualmente</h2>
-      <form id="form-manual">
-        <select id="materia-manual" aria-label="Matéria" required></select>
-        <input id="data-manual" type="date" aria-label="Data" required>
-        <input id="minutos-manual" type="number" min="1" max="1440" placeholder="Minutos" required>
-        <button>Salvar</button>
-      </form>
-    </section>
+      <section>
+        <h2>Próximos prazos</h2>
+        <ul id="prazos"></ul>
+      </section>
+    </div>
 
-    <section>
-      <h2>Histórico</h2>
-      <table>
-        <thead><tr><th>Data</th><th>Matéria</th><th>Tempo</th><th></th></tr></thead>
-        <tbody id="historico"></tbody>
-      </table>
-      <p id="vazio">Nenhuma sessão registrada ainda.</p>
-    </section>
+    <div class="aba" id="aba-estudar" hidden>
+      <section>
+        <h2>Cronômetro</h2>
+        <select id="materia-timer" aria-label="Matéria do cronômetro"></select>
+        <output id="relogio">00:00:00</output>
+        <button id="btn-timer" type="button">Iniciar</button>
+      </section>
 
-    <section>
-      <h2>Backup</h2>
-      <button id="btn-exportar" type="button">Exportar dados</button>
-      <label>Importar: <input id="arquivo" type="file" accept=".json,application/json"></label>
-    </section>
+      <section>
+        <h2>Registrar manualmente</h2>
+        <form id="form-manual">
+          <select id="materia-manual" aria-label="Matéria" required></select>
+          <input id="data-manual" type="date" aria-label="Data" required>
+          <input id="minutos-manual" type="number" min="1" max="1440" placeholder="Minutos" required>
+          <button>Salvar</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="aba" id="aba-tarefas" hidden>
+      <section>
+        <h2>Tarefas</h2>
+        <form id="form-tarefa">
+          <input id="titulo-tarefa" placeholder="Ex.: Lista de exercícios" aria-label="Tarefa" maxlength="80" required>
+          <select id="materia-tarefa" aria-label="Matéria da tarefa"></select>
+          <input id="prazo-tarefa" type="date" aria-label="Prazo (opcional)">
+          <button>Adicionar</button>
+        </form>
+        <ul id="lista-tarefas"></ul>
+      </section>
+    </div>
+
+    <div class="aba" id="aba-materias" hidden>
+      <section>
+        <h2>Matérias</h2>
+        <form id="form-materia">
+          <input id="nova-materia" placeholder="Ex.: Matemática" maxlength="40" required>
+          <button>Adicionar</button>
+        </form>
+        <ul id="lista-materias"></ul>
+      </section>
+
+      <section>
+        <h2>Meta semanal</h2>
+        <label>Horas por semana
+          <input id="meta" type="number" min="1" max="168" step="1">
+        </label>
+      </section>
+    </div>
+
+    <div class="aba" id="aba-historico" hidden>
+      <section>
+        <h2>Histórico</h2>
+        <p>Total estudado: <strong id="total-geral">0min</strong></p>
+        <table>
+          <thead><tr><th>Data</th><th>Matéria</th><th>Tempo</th><th></th></tr></thead>
+          <tbody id="historico"></tbody>
+        </table>
+        <p id="vazio">Nenhuma sessão registrada ainda.</p>
+      </section>
+
+      <section>
+        <h2>Backup</h2>
+        <button id="btn-exportar" type="button">Exportar dados</button>
+        <label>Importar: <input id="arquivo" type="file" accept=".json,application/json"></label>
+      </section>
+    </div>
   </main>
   <script src="app.js"></script>
 </body>

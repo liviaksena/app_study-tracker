@@ -37,6 +37,50 @@ main { max-width: 44rem; margin: 0 auto; }
 h1 { margin: 0 0 2rem; text-align: center; font-size: 2rem; }
 h2 { margin: 0 0 1.25rem; font-size: 1.15rem; }
 
+/* ---------- Abas ---------- */
+nav {
+  position: sticky; /* continua visível ao rolar a página */
+  top: 0.5rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: 1.75rem;
+  padding: 0.4rem;
+  background: var(--cartao);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra);
+}
+nav a {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto-suave);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+nav a:hover { background: var(--lavanda-clara); }
+nav a[aria-current="page"] { background: var(--lavanda); color: var(--texto); }
+nav a:focus-visible { outline: 3px solid #8a76d6; }
+nav a.rodando::after { content: " ●"; color: #d4577c; }
+
+.aba { animation: aparecer 0.3s ease; }
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.barra { transform-origin: bottom; animation: crescer 0.5s ease; }
+@keyframes crescer {
+  from { transform: scaleY(0); }
+}
+/* Desliga os movimentos para quem pediu isso no sistema */
+@media (prefers-reduced-motion: reduce) {
+  .aba, .barra { animation: none; }
+}
+
 /* ---------- Cartões ---------- */
 section {
   background: var(--cartao);
@@ -49,7 +93,7 @@ section {
 /* ---------- Resumo (hoje, semana, total) ---------- */
 .resumo {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
   padding: 0;
   background: none;
@@ -64,8 +108,11 @@ section {
 .resumo div:nth-child(1) { background: var(--menta); }
 .resumo div:nth-child(2) { background: var(--pessego); }
 .resumo div:nth-child(3) { background: var(--azul); }
+.resumo div:nth-child(4) { background: var(--rosa); }
 .resumo span { display: block; color: var(--texto-suave); font-size: 0.9rem; }
-.resumo strong { font-size: 1.5rem; }
+.resumo strong { display: block; font-size: 1.5rem; }
+.resumo progress { margin: 0.5rem auto; width: 80%; background: var(--cartao); }
+.resumo progress::-webkit-progress-bar { background: var(--cartao); }
 
 /* ---------- Campos e botões ---------- */
 form { display: flex; flex-wrap: wrap; gap: 0.75rem; }
@@ -153,6 +200,33 @@ li {
   border-radius: var(--raio-pequeno);
 }
 
+/* ---------- Gráfico dos últimos 7 dias ---------- */
+#grafico {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+#grafico li {
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+#grafico small { font-size: 0.7rem; color: var(--texto-suave); }
+.area-da-barra { display: flex; align-items: flex-end; width: 100%; height: 9rem; }
+.barra { width: 100%; background: var(--lavanda); border-radius: 8px; }
+
+/* ---------- Matérias da semana e tarefas ---------- */
+li.empilhado { flex-direction: column; align-items: stretch; gap: 0; }
+li.empilhado progress { margin-top: 0.5rem; }
+li label { display: flex; align-items: center; gap: 0.6rem; min-width: 0; overflow-wrap: anywhere; }
+li input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: #8a76d6; }
+li.concluida span { text-decoration: line-through; color: var(--texto-suave); }
+#lista-tarefas { margin-top: 0.5rem; }
+
 /* ---------- Histórico ---------- */
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.85rem 0.5rem; border-bottom: 1px solid var(--lavanda-clara); }
@@ -167,7 +241,9 @@ th { color: var(--texto-suave); font-size: 0.85rem; }
 @media (max-width: 30rem) {
   body { padding: 1.5rem 0.75rem; }
   section { padding: 1.25rem; }
-  .resumo { grid-template-columns: 1fr; padding: 0; }
+  .resumo { padding: 0; }
+  #grafico { gap: 0.25rem; }
+  #grafico small { font-size: 0.6rem; }
   th, td { padding: 0.6rem 0.25rem; font-size: 0.9rem; }
   output { font-size: 2.75rem; }
 }
