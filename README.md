@@ -15,6 +15,7 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 
 ## Funcionalidades
 
+- Botão para carregar (e depois remover) dados de exemplo
 - Idioma em português (BR) ou inglês, escolhido no botão 🌐
 - Interface em abas: Visão geral, Foco, Matérias, e Tarefas e provas
 - Cadastro de matérias, com o tempo total de cada uma

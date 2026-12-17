@@ -143,6 +143,8 @@ section {
 .resumo progress { margin: 0.5rem auto; width: 80%; background: var(--cartao); }
 .resumo progress::-webkit-progress-bar { background: var(--cartao); }
 
+.exemplo { margin: 0 0 1.25rem; text-align: center; }
+
 /* ---------- Campos e botões ---------- */
 form { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 

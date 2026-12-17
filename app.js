@@ -53,6 +53,15 @@ const TEXTOS = {
     iniciar: 'Iniciar',
     sessaoCurta: 'Sessões com menos de 1 minuto não são salvas.',
     materiaExiste: 'Essa matéria já existe.',
+    carregarExemplo: 'Carregar dados de exemplo',
+    removerExemplo: 'Remover dados de exemplo',
+    exemploMateria1: 'Matemática',
+    exemploMateria2: 'História',
+    exemploMateria3: 'Inglês',
+    exemploTarefa1: 'Lista de exercícios',
+    exemploTarefa2: 'Prova de funções',
+    exemploTarefa3: 'Ler o capítulo 4',
+    exemploTarefa4: 'Revisar vocabulário',
   },
   en: {
     titulo: 'Study Tracker',
@@ -101,6 +110,15 @@ const TEXTOS = {
     iniciar: 'Start',
     sessaoCurta: 'Sessions under 1 minute are not saved.',
     materiaExiste: 'That subject already exists.',
+    carregarExemplo: 'Load example data',
+    removerExemplo: 'Remove example data',
+    exemploMateria1: 'Math',
+    exemploMateria2: 'History',
+    exemploMateria3: 'English',
+    exemploTarefa1: 'Exercise list',
+    exemploTarefa2: 'Functions exam',
+    exemploTarefa3: 'Read chapter 4',
+    exemploTarefa4: 'Review vocabulary',
   },
 };
 
@@ -225,6 +243,7 @@ function atualizarTela() {
   atualizarListaDeMaterias();
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
+  atualizarBotaoDeExemplo();
 }
 
 function atualizarResumoEMeta() {
@@ -433,6 +452,69 @@ function atualizarSelecoesDeMateria() {
   if (!estado.materias.length) caixa.add(new Option(traduzir("adicioneMateria"), ""));
 }
 
+/* ---------- Dados de exemplo ---------- */
+
+// Tudo o que é criado aqui é marcado como exemplo, para poder ser removido
+// depois sem tocar no que você cadastrou
+function temExemplo() {
+  return [...estado.sessoes, ...estado.tarefas].some((item) => item.exemplo);
+}
+
+function atualizarBotaoDeExemplo() {
+  pegarElemento("btn-exemplo").textContent = traduzir(temExemplo() ? "removerExemplo" : "carregarExemplo");
+}
+
+function carregarExemplo() {
+  const materias = [1, 2, 3].map((numero) => traduzir(`exemploMateria${numero}`));
+  const novas = materias.filter((materia) => !estado.materias.includes(materia));
+  estado.materias.push(...novas);
+  estado.materiasDeExemplo = novas;
+
+  // [quantos dias atrás, posição da matéria, minutos]
+  const sessoes = [
+    [0, 0, 50], [0, 2, 25], [1, 1, 60], [2, 0, 90], [3, 2, 40],
+    [4, 1, 30], [4, 0, 45], [5, 0, 75], [6, 2, 20],
+  ];
+  sessoes.forEach(([atraso, posicao, minutos], indice) => {
+    estado.sessoes.push({
+      id: Date.now() + indice,
+      materia: materias[posicao],
+      data: formatarDataLocal(diasAtras(atraso)),
+      segundos: minutos * 60,
+      exemplo: true,
+    });
+  });
+
+  // [tipo, posição da matéria, dias até o prazo, concluída]
+  const tarefas = [
+    ["tarefa", 0, 2, false], ["prova", 0, 6, false], ["tarefa", 1, -1, false], ["tarefa", 2, 0, true],
+  ];
+  tarefas.forEach(([tipo, posicao, emDias, concluida], indice) => {
+    estado.tarefas.push({
+      id: Date.now() + indice,
+      tipo,
+      titulo: traduzir(`exemploTarefa${indice + 1}`),
+      materia: materias[posicao],
+      prazo: formatarDataLocal(diasAtras(-emDias)), // número negativo = dias à frente
+      concluida,
+      exemplo: true,
+    });
+  });
+}
+
+function removerExemplo() {
+  estado.sessoes = estado.sessoes.filter((sessao) => !sessao.exemplo);
+  estado.tarefas = estado.tarefas.filter((tarefa) => !tarefa.exemplo);
+
+  // Uma matéria de exemplo fica se você já a usou em algo seu
+  const emUso = new Set([...estado.sessoes, ...estado.tarefas].map((item) => item.materia));
+  if (estado.timer) emUso.add(estado.timer.materia);
+  estado.materias = estado.materias.filter(
+    (materia) => !estado.materiasDeExemplo?.includes(materia) || emUso.has(materia)
+  );
+  delete estado.materiasDeExemplo;
+}
+
 /* ---------- Abas ---------- */
 
 // A aba aberta fica no fim do endereço (ex.: index.html#tarefas),
@@ -554,6 +636,12 @@ for (const botao of document.querySelectorAll("[data-idioma]")) {
     salvarDados();
   };
 }
+
+pegarElemento("btn-exemplo").onclick = () => {
+  if (temExemplo()) removerExemplo();
+  else carregarExemplo();
+  salvarDados();
+};
 
 window.addEventListener("hashchange", mostrarAba);
 
