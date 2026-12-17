@@ -153,6 +153,9 @@ li button, td button {
 }
 li button:hover, td button:hover { background: #f6c6d5; }
 
+li > span { min-width: 0; overflow-wrap: anywhere; }
+li button { flex: none; }
+
 /* ---------- Meta semanal ---------- */
 #meta { width: 6rem; margin-left: 0.5rem; }
 
@@ -203,7 +206,7 @@ li {
 /* ---------- Gráfico dos últimos 7 dias ---------- */
 #grafico {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.5rem;
   margin: 0;
   padding: 0;
@@ -228,10 +231,50 @@ li.concluida span { text-decoration: line-through; color: var(--texto-suave); }
 #lista-tarefas { margin-top: 0.5rem; }
 
 /* ---------- Telas pequenas (celular) ---------- */
-@media (max-width: 30rem) {
-  body { padding: 1.5rem 0.75rem; }
-  section { padding: 1.25rem; }
-  .resumo { padding: 0; }
+@media (max-width: 36rem) {
+  body {
+    padding: 1.25rem 0.75rem;
+    /* Espaço para a barra de abas não cobrir o final da página */
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  h1 { margin-bottom: 1.25rem; font-size: 1.6rem; }
+  section { padding: 1.25rem; margin-bottom: 1.25rem; }
+
+  /* Abas fixas embaixo, ao alcance do polegar */
+  nav {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
+    border-radius: var(--raio-grande) var(--raio-grande) 0 0;
+    box-shadow: 0 -4px 20px rgba(96, 80, 150, 0.15);
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .resumo { padding: 0; gap: 0.75rem; }
+  .resumo strong { font-size: 1.25rem; }
+
+  /* Um campo por linha */
+  form input, form select, form button { flex: 1 1 100%; }
+
+  /* Áreas de toque maiores */
+  input:not([type="checkbox"]), select, button { min-height: 2.75rem; }
+  li input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+  li label { flex: 1; min-height: 2.75rem; }
+
   #grafico { gap: 0.25rem; }
   #grafico small { font-size: 0.6rem; }
   output { font-size: 2.75rem; }
