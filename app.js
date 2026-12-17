@@ -1,6 +1,14 @@
 // Nome usado para guardar os dados no navegador (localStorage)
 const CHAVE_ARMAZENAMENTO = "controle-estudos";
 
+// Duração das etapas do Pomodoro, em segundos
+const SEGUNDOS_DE_FOCO = 25 * 60;
+const SEGUNDOS_DE_PAUSA = 5 * 60;
+
+// Fica true quando uma pausa termina, para mostrar o aviso na tela
+let pausaTerminou = false;
+let audio = null; // usado para o aviso sonoro
+
 // Atalho para buscar um elemento do HTML pelo id
 const pegarElemento = (id) => document.getElementById(id);
 
@@ -62,6 +70,13 @@ const TEXTOS = {
     exemploTarefa2: 'Prova de funções',
     exemploTarefa3: 'Ler o capítulo 4',
     exemploTarefa4: 'Revisar vocabulário',
+    modo: 'Modo do cronômetro',
+    modoLivre: 'Cronômetro livre',
+    modoPomodoro: 'Pomodoro (25 min + 5 de pausa)',
+    faseFoco: 'Hora de focar',
+    fasePausa: 'Pausa: levante, beba água e descanse os olhos',
+    fimDaPausa: 'Pausa encerrada. Inicie o próximo foco quando quiser',
+    pularPausa: 'Pular pausa',
   },
   en: {
     titulo: 'Study Tracker',
@@ -119,6 +134,13 @@ const TEXTOS = {
     exemploTarefa2: 'Functions exam',
     exemploTarefa3: 'Read chapter 4',
     exemploTarefa4: 'Review vocabulary',
+    modo: 'Timer mode',
+    modoLivre: 'Free timer',
+    modoPomodoro: 'Pomodoro (25 min + 5 min break)',
+    faseFoco: 'Time to focus',
+    fasePausa: 'Break: stand up, drink water and rest your eyes',
+    fimDaPausa: 'Break is over. Start the next focus when you are ready',
+    pularPausa: 'Skip break',
   },
 };
 
@@ -128,13 +150,15 @@ const TEXTOS = {
 //   idioma:   "pt-BR" ou "en"
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
-//   timer:    null (parado) ou { materia, inicio (em milissegundos) }
+//   modoTimer: "livre" ou "pomodoro"
+//   timer:    null (parado) ou { materia, inicio (em milissegundos), fase }
+//             fase: "livre", "foco" ou "pausa"
 let estado = carregarDados();
 
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR" };
+  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre" };
 }
 
 function carregarDados() {
@@ -536,9 +560,24 @@ function mostrarAba() {
 
 function atualizarControlesDoTimer() {
   const caixaDeMateria = pegarElemento("materia-timer");
-  pegarElemento("btn-timer").textContent = estado.timer ? traduzir("pararSalvar") : traduzir("iniciar");
+  const caixaDeModo = pegarElemento("modo-timer");
+  const fase = estado.timer?.fase;
+
+  let textoDoBotao = "iniciar";
+  if (estado.timer) textoDoBotao = fase === "pausa" ? "pularPausa" : "pararSalvar";
+  pegarElemento("btn-timer").textContent = traduzir(textoDoBotao);
+
+  let aviso = "";
+  if (fase === "foco") aviso = traduzir("faseFoco");
+  else if (fase === "pausa") aviso = traduzir("fasePausa");
+  else if (pausaTerminou) aviso = traduzir("fimDaPausa");
+  pegarElemento("fase-timer").textContent = aviso;
+
+  caixaDeModo.value = estado.modoTimer;
+  caixaDeModo.disabled = Boolean(estado.timer);
   caixaDeMateria.disabled = Boolean(estado.timer);
   if (estado.timer) caixaDeMateria.value = estado.timer.materia;
+  pegarElemento("relogio").classList.toggle("em-pausa", fase === "pausa");
   // Marca a aba "Foco" enquanto o cronômetro está rodando
   document.querySelector('[data-aba="foco"]').classList.toggle("rodando", Boolean(estado.timer));
   atualizarRelogio();
@@ -550,7 +589,10 @@ function segundosDesde(inicio) {
 
 // Calcula a partir do horário de início, então continua certo mesmo se a página for recarregada
 function atualizarRelogio() {
-  const totalSegundos = estado.timer ? segundosDesde(estado.timer.inicio) : 0;
+  const duracao = duracaoDaFase(estado.timer?.fase);
+  let totalSegundos = estado.timer ? segundosDesde(estado.timer.inicio) : 0;
+  if (estado.timer && duracao) totalSegundos = Math.max(0, duracao - totalSegundos);
+  if (!estado.timer && estado.modoTimer === "pomodoro") totalSegundos = SEGUNDOS_DE_FOCO;
   const horas = Math.floor(totalSegundos / 3600);
   const minutos = Math.floor(totalSegundos / 60) % 60;
   const segundos = totalSegundos % 60;
@@ -560,17 +602,75 @@ function atualizarRelogio() {
     .join(":");
 }
 
+// O modo livre não tem duração definida
+function duracaoDaFase(fase) {
+  if (fase === "foco") return SEGUNDOS_DE_FOCO;
+  if (fase === "pausa") return SEGUNDOS_DE_PAUSA;
+  return 0;
+}
+
+function tocarAviso() {
+  if (!audio) return;
+  const som = audio.createOscillator();
+  const volume = audio.createGain();
+  volume.gain.value = 0.15;
+  som.frequency.value = 660;
+  som.connect(volume).connect(audio.destination);
+  som.start();
+  som.stop(audio.currentTime + 0.6);
+}
+
+// Passa do foco para a pausa, e da pausa para parado, quando o tempo acaba.
+// O "while" resolve o caso de a página ter ficado fechada durante as duas etapas
+function verificarPomodoro() {
+  const acabou = () => {
+    const duracao = duracaoDaFase(estado.timer?.fase);
+    return duracao > 0 && segundosDesde(estado.timer.inicio) >= duracao;
+  };
+  if (!acabou()) return;
+  estado = carregarDados(); // outra aba pode já ter registrado este foco
+  if (!acabou()) return atualizarTela();
+
+  while (acabou()) {
+    const { materia, inicio, fase } = estado.timer;
+    if (fase === "foco") {
+      adicionarSessao(materia, formatarDataLocal(new Date(inicio)), SEGUNDOS_DE_FOCO);
+      estado.timer = { materia, inicio: inicio + SEGUNDOS_DE_FOCO * 1000, fase: "pausa" };
+    } else {
+      estado.timer = null;
+      pausaTerminou = true;
+    }
+  }
+  tocarAviso();
+  salvarDados();
+}
+
+// Executada a cada segundo
+function tique() {
+  verificarPomodoro();
+  atualizarRelogio();
+}
+
 function iniciarTimer() {
   const materia = pegarElemento("materia-timer").value;
   if (!materia) return alert(traduzir("adicionePrimeiro"));
-  estado.timer = { materia, inicio: Date.now() };
+  const fase = estado.modoTimer === "pomodoro" ? "foco" : "livre";
+  // O navegador só permite som depois de um clique, por isso o áudio é criado aqui
+  if (fase === "foco" && window.AudioContext) {
+    audio ??= new window.AudioContext();
+    audio.resume();
+  }
+  pausaTerminou = false;
+  estado.timer = { materia, inicio: Date.now(), fase };
   salvarDados();
 }
 
 function pararTimer() {
-  const { materia, inicio } = estado.timer;
+  const { materia, inicio, fase } = estado.timer;
   const segundos = segundosDesde(inicio);
-  if (segundos >= 60) {
+  if (fase === "pausa") {
+    // Pausa não conta como estudo
+  } else if (segundos >= 60) {
     adicionarSessao(materia, formatarDataLocal(new Date(inicio)), segundos);
   } else {
     alert(traduzir("sessaoCurta"));
@@ -582,8 +682,15 @@ function pararTimer() {
 /* ---------- Eventos (o que acontece quando o usuário faz algo) ---------- */
 
 pegarElemento("btn-timer").onclick = () => {
+  verificarPomodoro(); // fecha uma etapa que tenha acabado de terminar
   if (estado.timer) pararTimer();
   else iniciarTimer();
+};
+
+pegarElemento("modo-timer").onchange = (evento) => {
+  estado.modoTimer = evento.target.value;
+  pausaTerminou = false;
+  salvarDados();
 };
 
 pegarElemento("form-materia").onsubmit = (evento) => {
@@ -653,11 +760,14 @@ window.addEventListener("storage", () => {
 
 /* ---------- Início do app ---------- */
 
-setInterval(atualizarRelogio, 1000);
+setInterval(tique, 1000);
 mostrarAba();
 
 // Se a página ficar aberta de um dia para o outro, atualiza "hoje" ao voltar para ela
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) atualizarTela();
+  if (document.hidden) return;
+  verificarPomodoro();
+  atualizarTela();
 });
+verificarPomodoro();
 atualizarTela();

@@ -211,7 +211,7 @@ progress::-moz-progress-bar { background: var(--lavanda-escura); border-radius: 
 /* ---------- Cronômetro ---------- */
 output {
   display: block;
-  margin: 1.5rem 0;
+  margin: 0.5rem 0 1.5rem;
   padding: 1rem;
   text-align: center;
   font-size: 3.5rem;
@@ -219,7 +219,10 @@ output {
   background: var(--lavanda-clara);
   border-radius: var(--raio-grande);
 }
-#materia-timer, #btn-timer { width: 100%; }
+#modo-timer, #materia-timer, #btn-timer { width: 100%; }
+#modo-timer { margin-bottom: 0.75rem; }
+#fase-timer { margin: 1rem 0 0; min-height: 1.5em; text-align: center; color: var(--texto-suave); }
+output.em-pausa { background: var(--menta); }
 
 /* ---------- Lista de matérias ---------- */
 ul { list-style: none; padding: 0; margin: 0; }
