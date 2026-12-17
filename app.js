@@ -82,6 +82,8 @@ const TEXTOS = {
     semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui. ⏱️',
     ativarEscuro: 'Ativar modo escuro',
     ativarClaro: 'Ativar modo claro',
+    versaoNova: 'Há uma versão nova do app.',
+    atualizar: 'Atualizar',
   },
   en: {
     titulo: 'Study Tracker',
@@ -151,6 +153,8 @@ const TEXTOS = {
     semEstudo: 'Start a timer in the Focus tab and your chart shows up here. ⏱️',
     ativarEscuro: 'Switch to dark mode',
     ativarClaro: 'Switch to light mode',
+    versaoNova: 'A new version of the app is available.',
+    atualizar: 'Update',
   },
 };
 
@@ -804,6 +808,46 @@ window.addEventListener("storage", () => {
   estado = carregarDados();
   atualizarTela();
 });
+
+/* ---------- Aviso de versão nova (só no site publicado) ---------- */
+
+const ARQUIVOS_DO_APP = ["index.html", "app.js", "style.css"];
+let versaoAberta = null; // conteúdo dos arquivos que estão rodando agora
+
+// Junta o conteúdo dos arquivos. "modoDeCache" diz se o navegador pode usar a cópia guardada
+async function lerArquivosDoApp(modoDeCache) {
+  const textos = await Promise.all(
+    ARQUIVOS_DO_APP.map(async (arquivo) => {
+      const resposta = await fetch(arquivo, { cache: modoDeCache });
+      if (!resposta.ok) throw new Error(`não consegui ler ${arquivo}`);
+      return resposta.text();
+    })
+  );
+  return textos.join("\n");
+}
+
+async function procurarVersaoNova() {
+  try {
+    // "force-cache" lê a cópia que o navegador acabou de usar para abrir a página
+    versaoAberta ??= await lerArquivosDoApp("force-cache");
+    // "no-cache" pergunta ao servidor se o arquivo mudou
+    const versaoDoSite = await lerArquivosDoApp("no-cache");
+    if (versaoDoSite !== versaoAberta) pegarElemento("aviso-versao").hidden = false;
+  } catch {
+    // Sem internet: tenta de novo mais tarde
+  }
+}
+
+pegarElemento("btn-atualizar").onclick = () => window.location.reload();
+
+// Abrindo o arquivo direto do computador (file://) não há o que comparar
+if (window.location.protocol?.startsWith("http")) {
+  procurarVersaoNova();
+  setInterval(procurarVersaoNova, 5 * 60 * 1000); // a cada 5 minutos
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) procurarVersaoNova();
+  });
+}
 
 /* ---------- Início do app ---------- */
 
