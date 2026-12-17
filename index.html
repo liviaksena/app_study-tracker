@@ -7,48 +7,56 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Controle de Estudos</h1>
+  <details id="menu-idioma">
+    <summary aria-label="Idioma" data-rotulo="idioma">🌐</summary>
+    <div>
+      <button type="button" data-idioma="pt-BR" lang="pt-BR">Português (BR)</button>
+      <button type="button" data-idioma="en" lang="en">English</button>
+    </div>
+  </details>
 
-    <nav aria-label="Abas">
-      <a href="#geral" data-aba="geral">Visão geral</a>
-      <a href="#foco" data-aba="foco">Foco</a>
-      <a href="#materias" data-aba="materias">Matérias</a>
-      <a href="#tarefas" data-aba="tarefas">Tarefas e provas</a>
+  <main>
+    <h1 data-texto="titulo">Controle de Estudos</h1>
+
+    <nav aria-label="Abas" data-rotulo="abas">
+      <a href="#geral" data-aba="geral" data-texto="visaoGeral">Visão geral</a>
+      <a href="#foco" data-aba="foco" data-texto="foco">Foco</a>
+      <a href="#materias" data-aba="materias" data-texto="materias">Matérias</a>
+      <a href="#tarefas" data-aba="tarefas" data-texto="tarefasEProvas">Tarefas e provas</a>
     </nav>
 
     <div class="aba" id="aba-geral">
-      <section class="resumo" aria-label="Visão geral">
-        <div><span>Hoje</span><strong id="total-hoje">0min</strong></div>
+      <section class="resumo" aria-label="Visão geral" data-rotulo="visaoGeral">
+        <div><span data-texto="hoje">Hoje</span><strong id="total-hoje">0min</strong></div>
         <div>
-          <span>Semana</span><strong id="total-semana">0min</strong>
-          <progress id="progresso" max="100" value="0" aria-label="Progresso da meta semanal"></progress>
+          <span data-texto="semana">Semana</span><strong id="total-semana">0min</strong>
+          <progress id="progresso" max="100" value="0" aria-label="Progresso da meta semanal" data-rotulo="progressoMeta"></progress>
           <small id="meta-texto"></small>
         </div>
-        <div><span>Sequência</span><strong id="sequencia">0 dias</strong></div>
-        <div><span>Pendências</span><strong id="pendentes">0</strong></div>
+        <div><span data-texto="sequencia">Sequência</span><strong id="sequencia">0 dias</strong></div>
+        <div><span data-texto="pendencias">Pendências</span><strong id="pendentes">0</strong></div>
       </section>
 
       <section>
-        <h2>Últimos 7 dias</h2>
+        <h2 data-texto="ultimos7">Últimos 7 dias</h2>
         <ol id="grafico"></ol>
       </section>
 
       <section>
-        <h2>Matérias nesta semana</h2>
+        <h2 data-texto="materiasSemana">Matérias nesta semana</h2>
         <ul id="progresso-materias"></ul>
       </section>
 
       <section>
-        <h2>Próximos prazos</h2>
+        <h2 data-texto="proximosPrazos">Próximos prazos</h2>
         <ul id="prazos"></ul>
       </section>
     </div>
 
     <div class="aba" id="aba-foco" hidden>
       <section>
-        <h2>Cronômetro</h2>
-        <select id="materia-timer" aria-label="Matéria do cronômetro"></select>
+        <h2 data-texto="cronometro">Cronômetro</h2>
+        <select id="materia-timer" aria-label="Matéria do cronômetro" data-rotulo="materiaCronometro"></select>
         <output id="relogio">00:00:00</output>
         <button id="btn-timer" type="button">Iniciar</button>
       </section>
@@ -56,16 +64,16 @@
 
     <div class="aba" id="aba-tarefas" hidden>
       <section>
-        <h2>Tarefas e provas</h2>
+        <h2 data-texto="tarefasEProvas">Tarefas e provas</h2>
         <form id="form-tarefa">
-          <select id="tipo-tarefa" aria-label="Tipo">
-            <option value="tarefa">Tarefa</option>
-            <option value="prova">Prova</option>
+          <select id="tipo-tarefa" aria-label="Tipo" data-rotulo="tipo">
+            <option value="tarefa" data-texto="tarefa">Tarefa</option>
+            <option value="prova" data-texto="prova">Prova</option>
           </select>
-          <input id="titulo-tarefa" placeholder="Ex.: Lista de exercícios" aria-label="Título" maxlength="80" required>
-          <select id="materia-tarefa" aria-label="Matéria"></select>
-          <input id="prazo-tarefa" type="date" aria-label="Data">
-          <button>Adicionar</button>
+          <input id="titulo-tarefa" placeholder="Ex.: Lista de exercícios" data-dica="exTarefa" aria-label="Título" data-rotulo="rotuloTitulo" maxlength="80" required>
+          <select id="materia-tarefa" aria-label="Matéria" data-rotulo="materia"></select>
+          <input id="prazo-tarefa" type="date" aria-label="Data" data-rotulo="data">
+          <button data-texto="adicionar">Adicionar</button>
         </form>
         <ul id="lista-tarefas"></ul>
       </section>
@@ -73,17 +81,17 @@
 
     <div class="aba" id="aba-materias" hidden>
       <section>
-        <h2>Matérias</h2>
+        <h2 data-texto="materias">Matérias</h2>
         <form id="form-materia">
-          <input id="nova-materia" placeholder="Ex.: Matemática" maxlength="40" required>
-          <button>Adicionar</button>
+          <input id="nova-materia" placeholder="Ex.: Matemática" data-dica="exMateria" maxlength="40" required>
+          <button data-texto="adicionar">Adicionar</button>
         </form>
         <ul id="lista-materias"></ul>
       </section>
 
       <section>
-        <h2>Meta semanal</h2>
-        <label>Horas por semana
+        <h2 data-texto="metaSemanal">Meta semanal</h2>
+        <label><span data-texto="horasPorSemana">Horas por semana</span>
           <input id="meta" type="number" min="1" max="168" step="1">
         </label>
       </section>

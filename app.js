@@ -4,9 +4,110 @@ const CHAVE_ARMAZENAMENTO = "controle-estudos";
 // Atalho para buscar um elemento do HTML pelo id
 const pegarElemento = (id) => document.getElementById(id);
 
+// Todos os textos do app, nos dois idiomas. {assim} marca um valor que será preenchido
+const TEXTOS = {
+  "pt-BR": {
+    titulo: 'Controle de Estudos',
+    abas: 'Abas',
+    visaoGeral: 'Visão geral',
+    foco: 'Foco',
+    materias: 'Matérias',
+    tarefasEProvas: 'Tarefas e provas',
+    hoje: 'Hoje',
+    semana: 'Semana',
+    progressoMeta: 'Progresso da meta semanal',
+    sequencia: 'Sequência',
+    pendencias: 'Pendências',
+    ultimos7: 'Últimos 7 dias',
+    materiasSemana: 'Matérias nesta semana',
+    proximosPrazos: 'Próximos prazos',
+    cronometro: 'Cronômetro',
+    materiaCronometro: 'Matéria do cronômetro',
+    tipo: 'Tipo',
+    tarefa: 'Tarefa',
+    prova: 'Prova',
+    exTarefa: 'Ex.: Lista de exercícios',
+    rotuloTitulo: 'Título',
+    materia: 'Matéria',
+    data: 'Data',
+    adicionar: 'Adicionar',
+    exMateria: 'Ex.: Matemática',
+    metaSemanal: 'Meta semanal',
+    horasPorSemana: 'Horas por semana',
+    idioma: 'Idioma',
+    remover: 'Remover',
+    metaTexto: '{porcentagem}% da meta de {meta}h',
+    umDia: '1 dia',
+    dias: '{dias} dias',
+    semMateriaAcompanhar: 'Adicione uma matéria para acompanhar.',
+    atrasada: ' (atrasada)',
+    semItens: 'Nenhuma tarefa ou prova cadastrada.',
+    confirmarRemoverItem: 'Remover este item?',
+    semPrazos: 'Nenhum prazo pendente.',
+    pareCronometro: 'Pare o cronômetro antes de remover esta matéria.',
+    confirmarRemoverMateria: 'Remover "{materia}"? O tempo já estudado continua contando nos totais.',
+    semMateria: 'Sem matéria',
+    adicioneMateria: 'Adicione uma matéria',
+    adicionePrimeiro: 'Adicione uma matéria primeiro.',
+    pararSalvar: 'Parar e salvar',
+    iniciar: 'Iniciar',
+    sessaoCurta: 'Sessões com menos de 1 minuto não são salvas.',
+    materiaExiste: 'Essa matéria já existe.',
+  },
+  en: {
+    titulo: 'Study Tracker',
+    abas: 'Tabs',
+    visaoGeral: 'Overview',
+    foco: 'Focus',
+    materias: 'Subjects',
+    tarefasEProvas: 'Tasks and exams',
+    hoje: 'Today',
+    semana: 'Week',
+    progressoMeta: 'Weekly goal progress',
+    sequencia: 'Streak',
+    pendencias: 'Pending',
+    ultimos7: 'Last 7 days',
+    materiasSemana: 'Subjects this week',
+    proximosPrazos: 'Upcoming deadlines',
+    cronometro: 'Timer',
+    materiaCronometro: 'Timer subject',
+    tipo: 'Type',
+    tarefa: 'Task',
+    prova: 'Exam',
+    exTarefa: 'E.g.: Exercise list',
+    rotuloTitulo: 'Title',
+    materia: 'Subject',
+    data: 'Date',
+    adicionar: 'Add',
+    exMateria: 'E.g.: Math',
+    metaSemanal: 'Weekly goal',
+    horasPorSemana: 'Hours per week',
+    idioma: 'Language',
+    remover: 'Remove',
+    metaTexto: '{porcentagem}% of the {meta}h goal',
+    umDia: '1 day',
+    dias: '{dias} days',
+    semMateriaAcompanhar: 'Add a subject to track.',
+    atrasada: ' (overdue)',
+    semItens: 'No tasks or exams yet.',
+    confirmarRemoverItem: 'Remove this item?',
+    semPrazos: 'No pending deadlines.',
+    pareCronometro: 'Stop the timer before removing this subject.',
+    confirmarRemoverMateria: 'Remove "{materia}"? Time already studied still counts in the totals.',
+    semMateria: 'No subject',
+    adicioneMateria: 'Add a subject',
+    adicionePrimeiro: 'Add a subject first.',
+    pararSalvar: 'Stop and save',
+    iniciar: 'Start',
+    sessaoCurta: 'Sessions under 1 minute are not saved.',
+    materiaExiste: 'That subject already exists.',
+  },
+};
+
 // "estado" guarda todos os dados do app:
 //   materias: lista de nomes, ex.: ["Matemática", "Inglês"]
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
+//   idioma:   "pt-BR" ou "en"
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
 //   timer:    null (parado) ou { materia, inicio (em milissegundos) }
@@ -15,7 +116,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null };
+  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR" };
 }
 
 function carregarDados() {
@@ -33,6 +134,36 @@ function carregarDados() {
 function salvarDados() {
   localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(estado));
   atualizarTela();
+}
+
+/* ---------- Idioma ---------- */
+
+// Devolve o texto no idioma escolhido, preenchendo os valores entre chaves
+function traduzir(chave, valores = {}) {
+  let texto = (TEXTOS[estado.idioma] ?? TEXTOS["pt-BR"])[chave];
+  for (const [nome, valor] of Object.entries(valores)) {
+    texto = texto.replace(`{${nome}}`, () => valor);
+  }
+  return texto;
+}
+
+// Traduz os textos fixos do HTML: data-texto (conteúdo), data-dica (placeholder)
+// e data-rotulo (nome lido por leitores de tela)
+function traduzirPagina() {
+  document.documentElement.lang = estado.idioma;
+  document.title = traduzir("titulo");
+  for (const elemento of document.querySelectorAll("[data-texto]")) {
+    elemento.textContent = traduzir(elemento.dataset.texto);
+  }
+  for (const elemento of document.querySelectorAll("[data-dica]")) {
+    elemento.placeholder = traduzir(elemento.dataset.dica);
+  }
+  for (const elemento of document.querySelectorAll("[data-rotulo]")) {
+    elemento.setAttribute("aria-label", traduzir(elemento.dataset.rotulo));
+  }
+  for (const botao of document.querySelectorAll("[data-idioma]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.idioma === estado.idioma));
+  }
 }
 
 /* ---------- Funções de apoio ---------- */
@@ -71,7 +202,7 @@ function criarElemento(tag, texto) {
 }
 
 function criarBotaoRemover(aoClicar) {
-  const botao = criarElemento("button", "Remover");
+  const botao = criarElemento("button", traduzir("remover"));
   botao.type = "button";
   botao.onclick = aoClicar;
   return botao;
@@ -85,6 +216,7 @@ function adicionarSessao(materia, data, segundos) {
 /* ---------- Atualizar a tela ---------- */
 
 function atualizarTela() {
+  traduzirPagina();
   atualizarResumoEMeta();
   atualizarGrafico();
   atualizarProgressoDasMaterias();
@@ -111,10 +243,10 @@ function atualizarResumoEMeta() {
   const porcentagem = Math.round((segundosDaSemana / segundosDaMeta) * 100);
   pegarElemento("meta").value = estado.meta;
   pegarElemento("progresso").value = Math.min(porcentagem, 100);
-  pegarElemento("meta-texto").textContent = `${porcentagem}% da meta de ${estado.meta}h`;
+  pegarElemento("meta-texto").textContent = traduzir("metaTexto", { porcentagem, meta: estado.meta });
 
   const dias = contarSequencia();
-  pegarElemento("sequencia").textContent = dias === 1 ? "1 dia" : `${dias} dias`;
+  pegarElemento("sequencia").textContent = dias === 1 ? traduzir("umDia") : traduzir("dias", { dias });
   pegarElemento("pendentes").textContent = estado.tarefas.filter((tarefa) => !tarefa.concluida).length;
 }
 
@@ -144,7 +276,7 @@ function atualizarGrafico() {
     const texto = formatarDataLocal(data);
     const sessoes = estado.sessoes.filter((sessao) => sessao.data === texto);
     return {
-      nome: data.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""),
+      nome: data.toLocaleDateString(estado.idioma, { weekday: "short" }).replace(".", ""),
       segundos: somarSegundos(sessoes),
     };
   });
@@ -188,7 +320,7 @@ function atualizarProgressoDasMaterias() {
     item.append(criarElemento("span", `${materia}: ${formatarTempo(segundos)}`), barra);
     return item;
   });
-  preencherLista("progresso-materias", itens, "Adicione uma matéria para acompanhar.");
+  preencherLista("progresso-materias", itens, traduzir("semMateriaAcompanhar"));
 }
 
 // Coloca os itens na lista ou, se não houver nenhum, um aviso
@@ -199,19 +331,21 @@ function preencherLista(id, itens, avisoDeListaVazia) {
 
 /* ---------- Tarefas e prazos ---------- */
 
-// De "AAAA-MM-DD" para "DD/MM/AAAA"
-function formatarDataBrasileira(data) {
-  return data.split("-").reverse().join("/");
+// De "AAAA-MM-DD" para "14/12/2026" (português) ou "Dec 14, 2026" (inglês)
+function formatarDataParaTela(data) {
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const formato = { day: "2-digit", month: estado.idioma === "en" ? "short" : "2-digit", year: "numeric" };
+  return new Date(ano, mes - 1, dia).toLocaleDateString(estado.idioma, formato);
 }
 
 function descreverTarefa(tarefa) {
   const partes = [tarefa.titulo];
   // Itens antigos não têm "tipo" e são tratados como tarefa
-  if (tarefa.tipo === "prova") partes.unshift("📝 Prova");
+  if (tarefa.tipo === "prova") partes.unshift(`📝 ${traduzir("prova")}`);
   if (tarefa.materia) partes.push(tarefa.materia);
   if (tarefa.prazo) {
     const atrasada = !tarefa.concluida && tarefa.prazo < formatarDataLocal();
-    partes.push(`${formatarDataBrasileira(tarefa.prazo)}${atrasada ? " (atrasada)" : ""}`);
+    partes.push(`${formatarDataParaTela(tarefa.prazo)}${atrasada ? traduzir("atrasada") : ""}`);
   }
   return partes.join(" · ");
 }
@@ -242,11 +376,11 @@ function atualizarTarefas() {
     item.append(rotulo, criarBotaoRemover(() => removerTarefa(tarefa.id)));
     return item;
   });
-  preencherLista("lista-tarefas", itens, "Nenhuma tarefa ou prova cadastrada.");
+  preencherLista("lista-tarefas", itens, traduzir("semItens"));
 }
 
 function removerTarefa(idDaTarefa) {
-  if (!confirm("Remover este item?")) return;
+  if (!confirm(traduzir("confirmarRemoverItem"))) return;
   estado.tarefas = estado.tarefas.filter((tarefa) => tarefa.id !== idDaTarefa);
   salvarDados();
 }
@@ -258,7 +392,7 @@ function atualizarPrazos() {
     .sort(compararTarefas)
     .slice(0, 5)
     .map((tarefa) => criarElemento("li", descreverTarefa(tarefa)));
-  preencherLista("prazos", itens, "Nenhum prazo pendente.");
+  preencherLista("prazos", itens, traduzir("semPrazos"));
 }
 
 function atualizarListaDeMaterias() {
@@ -275,9 +409,9 @@ function atualizarListaDeMaterias() {
 
 function removerMateria(nomeDaMateria) {
   if (estado.timer?.materia === nomeDaMateria) {
-    return alert("Pare o cronômetro antes de remover esta matéria.");
+    return alert(traduzir("pareCronometro"));
   }
-  if (!confirm(`Remover "${nomeDaMateria}"? O tempo já estudado continua contando nos totais.`)) return;
+  if (!confirm(traduzir("confirmarRemoverMateria", { materia: nomeDaMateria }))) return;
   estado.materias = estado.materias.filter((materia) => materia !== nomeDaMateria);
   salvarDados();
 }
@@ -287,7 +421,7 @@ function atualizarSelecoesDeMateria() {
   const caixaDaTarefa = pegarElemento("materia-tarefa");
   const materiaDaTarefa = caixaDaTarefa.value;
   caixaDaTarefa.replaceChildren(
-    new Option("Sem matéria", ""),
+    new Option(traduzir("semMateria"), ""),
     ...estado.materias.map((materia) => new Option(materia, materia))
   );
   if (estado.materias.includes(materiaDaTarefa)) caixaDaTarefa.value = materiaDaTarefa;
@@ -296,7 +430,7 @@ function atualizarSelecoesDeMateria() {
   const escolhaAnterior = caixa.value;
   caixa.replaceChildren(...estado.materias.map((materia) => new Option(materia, materia)));
   if (estado.materias.includes(escolhaAnterior)) caixa.value = escolhaAnterior;
-  if (!estado.materias.length) caixa.add(new Option("Adicione uma matéria", ""));
+  if (!estado.materias.length) caixa.add(new Option(traduzir("adicioneMateria"), ""));
 }
 
 /* ---------- Abas ---------- */
@@ -320,7 +454,7 @@ function mostrarAba() {
 
 function atualizarControlesDoTimer() {
   const caixaDeMateria = pegarElemento("materia-timer");
-  pegarElemento("btn-timer").textContent = estado.timer ? "Parar e salvar" : "Iniciar";
+  pegarElemento("btn-timer").textContent = estado.timer ? traduzir("pararSalvar") : traduzir("iniciar");
   caixaDeMateria.disabled = Boolean(estado.timer);
   if (estado.timer) caixaDeMateria.value = estado.timer.materia;
   // Marca a aba "Foco" enquanto o cronômetro está rodando
@@ -346,7 +480,7 @@ function atualizarRelogio() {
 
 function iniciarTimer() {
   const materia = pegarElemento("materia-timer").value;
-  if (!materia) return alert("Adicione uma matéria primeiro.");
+  if (!materia) return alert(traduzir("adicionePrimeiro"));
   estado.timer = { materia, inicio: Date.now() };
   salvarDados();
 }
@@ -357,7 +491,7 @@ function pararTimer() {
   if (segundos >= 60) {
     adicionarSessao(materia, formatarDataLocal(new Date(inicio)), segundos);
   } else {
-    alert("Sessões com menos de 1 minuto não são salvas.");
+    alert(traduzir("sessaoCurta"));
   }
   estado.timer = null;
   salvarDados();
@@ -376,7 +510,7 @@ pegarElemento("form-materia").onsubmit = (evento) => {
   if (!nome) return;
 
   const jaExiste = estado.materias.some((materia) => materia.toLowerCase() === nome.toLowerCase());
-  if (jaExiste) return alert("Essa matéria já existe.");
+  if (jaExiste) return alert(traduzir("materiaExiste"));
 
   estado.materias.push(nome);
   evento.target.reset();
@@ -412,6 +546,14 @@ pegarElemento("meta").onchange = (evento) => {
   if (horas > 0) estado.meta = horas;
   salvarDados();
 };
+
+for (const botao of document.querySelectorAll("[data-idioma]")) {
+  botao.onclick = () => {
+    estado.idioma = botao.dataset.idioma;
+    pegarElemento("menu-idioma").open = false; // fecha o menu
+    salvarDados();
+  };
+}
 
 window.addEventListener("hashchange", mostrarAba);
 

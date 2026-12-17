@@ -26,7 +26,7 @@
 
 body {
   margin: 0;
-  padding: 2.5rem 1rem;
+  padding: 4.5rem 1rem 2.5rem;
   background: var(--fundo);
   color: var(--texto);
   line-height: 1.5;
@@ -36,6 +36,35 @@ main { max-width: 44rem; margin: 0 auto; }
 
 h1 { margin: 0 0 2rem; text-align: center; font-size: 2rem; }
 h2 { margin: 0 0 1.25rem; font-size: 1.15rem; }
+
+/* ---------- Botão de idioma (canto superior direito) ---------- */
+#menu-idioma { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2; }
+#menu-idioma summary {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+  font-size: 1.4rem;
+  list-style: none; /* esconde a setinha padrão */
+  cursor: pointer;
+}
+#menu-idioma summary::-webkit-details-marker { display: none; }
+#menu-idioma summary:focus-visible { outline: 3px solid #8a76d6; }
+#menu-idioma div {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: var(--cartao);
+  border-radius: var(--raio-pequeno);
+  box-shadow: var(--sombra);
+}
+#menu-idioma button { background: none; }
+#menu-idioma button[aria-pressed="true"] { background: var(--lavanda); }
 
 /* ---------- Abas ---------- */
 nav {
@@ -233,7 +262,7 @@ li.concluida span { text-decoration: line-through; color: var(--texto-suave); }
 /* ---------- Telas pequenas (celular) ---------- */
 @media (max-width: 36rem) {
   body {
-    padding: 1.25rem 0.75rem;
+    padding: 4.25rem 0.75rem 1.25rem;
     /* Espaço para a barra de abas não cobrir o final da página */
     padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
