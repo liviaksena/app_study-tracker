@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Estudos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Controle de Estudos</h1>
+
+    <section class="resumo">
+      <div><span>Hoje</span><strong id="total-hoje">0min</strong></div>
+      <div><span>Esta semana</span><strong id="total-semana">0min</strong></div>
+      <div><span>Total</span><strong id="total-geral">0min</strong></div>
+    </section>
+
+    <section>
+      <h2>Meta semanal</h2>
+      <label>Horas por semana
+        <input id="meta" type="number" min="1" max="168" step="1">
+      </label>
+      <progress id="progresso" max="100" value="0"></progress>
+      <p id="meta-texto"></p>
+    </section>
+
+    <section>
+      <h2>Matérias</h2>
+      <form id="form-materia">
+        <input id="nova-materia" placeholder="Ex.: Matemática" maxlength="40" required>
+        <button>Adicionar</button>
+      </form>
+      <ul id="lista-materias"></ul>
+    </section>
+
+    <section>
+      <h2>Cronômetro</h2>
+      <select id="materia-timer" aria-label="Matéria do cronômetro"></select>
+      <output id="relogio">00:00:00</output>
+      <button id="btn-timer" type="button">Iniciar</button>
+    </section>
+
+    <section>
+      <h2>Registrar manualmente</h2>
+      <form id="form-manual">
+        <select id="materia-manual" aria-label="Matéria" required></select>
+        <input id="data-manual" type="date" aria-label="Data" required>
+        <input id="minutos-manual" type="number" min="1" max="1440" placeholder="Minutos" required>
+        <button>Salvar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Histórico</h2>
+      <table>
+        <thead><tr><th>Data</th><th>Matéria</th><th>Tempo</th><th></th></tr></thead>
+        <tbody id="historico"></tbody>
+      </table>
+      <p id="vazio">Nenhuma sessão registrada ainda.</p>
+    </section>
+
+    <section>
+      <h2>Backup</h2>
+      <button id="btn-exportar" type="button">Exportar dados</button>
+      <label>Importar: <input id="arquivo" type="file" accept=".json,application/json"></label>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
