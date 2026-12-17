@@ -1,17 +1,173 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-body { margin: 0; padding: 1rem; }
-main { max-width: 42rem; margin: 0 auto; }
-section { border: 1px solid #8884; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
-h2 { margin-top: 0; font-size: 1.1rem; }
-input, select, button { font: inherit; padding: .4rem .6rem; }
-button { cursor: pointer; }
-form { display: flex; flex-wrap: wrap; gap: .5rem; }
-.resumo { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
-.resumo span { display: block; opacity: .7; }
-.resumo strong { font-size: 1.4rem; }
-progress { display: block; width: 100%; margin-top: .75rem; }
-output { display: block; font-size: 3rem; font-variant-numeric: tabular-nums; margin: .5rem 0; }
-ul { list-style: none; padding: 0; margin-bottom: 0; }
-li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem 0; }
+/* ---------- Cores e medidas (mude aqui para trocar o visual do app) ---------- */
+:root {
+  --fundo: #f8f6fc;
+  --cartao: #ffffff;
+  --texto: #3f3a52;
+  --texto-suave: #6f6988;
+
+  --lavanda: #cdc1f5;
+  --lavanda-escura: #b7a7ee;
+  --lavanda-clara: #efebfc;
+  --menta: #d5f0e3;
+  --pessego: #ffe3d3;
+  --azul: #dcebfb;
+  --rosa: #fbdde6;
+
+  --raio-grande: 20px;
+  --raio-pequeno: 12px;
+  --sombra: 0 8px 24px rgba(96, 80, 150, 0.09);
+
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+
+/* A largura e a altura passam a incluir o espaçamento interno e a borda */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 2.5rem 1rem;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+main { max-width: 44rem; margin: 0 auto; }
+
+h1 { margin: 0 0 2rem; text-align: center; font-size: 2rem; }
+h2 { margin: 0 0 1.25rem; font-size: 1.15rem; }
+
+/* ---------- Cartões ---------- */
+section {
+  background: var(--cartao);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra);
+  padding: 2rem;
+  margin-bottom: 1.75rem;
+}
+
+/* ---------- Resumo (hoje, semana, total) ---------- */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+.resumo div {
+  padding: 1.25rem 0.5rem;
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra);
+}
+.resumo div:nth-child(1) { background: var(--menta); }
+.resumo div:nth-child(2) { background: var(--pessego); }
+.resumo div:nth-child(3) { background: var(--azul); }
+.resumo span { display: block; color: var(--texto-suave); font-size: 0.9rem; }
+.resumo strong { font-size: 1.5rem; }
+
+/* ---------- Campos e botões ---------- */
+form { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+input, select, button {
+  font: inherit;
+  color: inherit;
+  padding: 0.7rem 1rem;
+  border-radius: var(--raio-pequeno);
+}
+
+input, select {
+  background: var(--fundo);
+  border: 1px solid #ddd7ef;
+}
+form input, form select { flex: 1 1 10rem; }
+
+button {
+  background: var(--lavanda);
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+button:hover { background: var(--lavanda-escura); }
+
+/* Contorno visível para quem navega pelo teclado */
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 3px solid #8a76d6;
+  outline-offset: 2px;
+}
+
+/* Botões "Remover" são menores e mais discretos */
+li button, td button {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+  background: var(--rosa);
+}
+li button:hover, td button:hover { background: #f6c6d5; }
+
+/* ---------- Meta semanal ---------- */
+#meta { width: 6rem; margin-left: 0.5rem; }
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.9rem;
+  margin-top: 1.25rem;
+  appearance: none;
+  border: none;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--lavanda-clara);
+}
+/* A barra precisa de uma regra para cada família de navegador */
+progress::-webkit-progress-bar { background: var(--lavanda-clara); }
+progress::-webkit-progress-value { background: var(--lavanda-escura); border-radius: 99px; }
+progress::-moz-progress-bar { background: var(--lavanda-escura); border-radius: 99px; }
+
+#meta-texto { margin: 0.75rem 0 0; color: var(--texto-suave); }
+
+/* ---------- Cronômetro ---------- */
+output {
+  display: block;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  text-align: center;
+  font-size: 3.5rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--lavanda-clara);
+  border-radius: var(--raio-grande);
+}
+#materia-timer, #btn-timer { width: 100%; }
+
+/* ---------- Lista de matérias ---------- */
+ul { list-style: none; padding: 0; margin: 0; }
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--fundo);
+  border-radius: var(--raio-pequeno);
+}
+
+/* ---------- Histórico ---------- */
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #8884; }
+th, td { text-align: left; padding: 0.85rem 0.5rem; border-bottom: 1px solid var(--lavanda-clara); }
+th { color: var(--texto-suave); font-size: 0.85rem; }
+#vazio { margin: 1rem 0 0; text-align: center; color: var(--texto-suave); }
+
+/* ---------- Backup ---------- */
+#btn-exportar { margin: 0 1rem 1rem 0; }
+#arquivo { max-width: 100%; }
+
+/* ---------- Telas pequenas (celular) ---------- */
+@media (max-width: 30rem) {
+  body { padding: 1.5rem 0.75rem; }
+  section { padding: 1.25rem; }
+  .resumo { grid-template-columns: 1fr; padding: 0; }
+  th, td { padding: 0.6rem 0.25rem; font-size: 0.9rem; }
+  output { font-size: 2.75rem; }
+}
