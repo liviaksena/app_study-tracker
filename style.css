@@ -200,7 +200,7 @@ input, select {
   background: var(--fundo);
   border: 1px solid var(--borda);
 }
-form input, form select { flex: 1 1 10rem; }
+form input:not([type="checkbox"]), form select { flex: 1 1 10rem; }
 
 button {
   background: var(--lavanda);
@@ -318,6 +318,22 @@ li.materia form { margin-top: 0.75rem; }
 li.materia form button { padding: 0.7rem 1rem; font-size: 1rem; background: var(--lavanda); }
 li.materia form button:hover { background: var(--lavanda-escura); }
 
+/* ---------- Rotina ---------- */
+li.dia { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+li.dia.hoje { border: 2px solid var(--lavanda); }
+li.dia small { color: var(--texto-suave); }
+li.bloco { flex-wrap: wrap; justify-content: flex-start; gap: 0.5rem; margin-top: 0.5rem; background: var(--cartao); }
+li.bloco select { flex: 1 1 8rem; min-width: 0; }
+li.bloco input { width: 5.5rem; }
+fieldset { width: 100%; margin: 0; padding: 0; border: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+legend { margin-bottom: 0.5rem; }
+fieldset label { display: flex; align-items: center; gap: 0.4rem; min-height: 2rem; }
+fieldset input { accent-color: #8a76d6; }
+form label.linha { display: flex; align-items: center; gap: 0.75rem; width: 100%; }
+form label.linha input:not([type="checkbox"]) { flex: 0 0 6rem; }
+#previa { margin-top: 1.25rem; }
+#previa button { margin: 0.75rem 0.5rem 0 0; }
+
 /* ---------- Avisos de "nada por aqui" ---------- */
 li.vazio,
 #grafico li.vazio {
@@ -384,7 +400,7 @@ li.vazio strong { color: var(--texto); }
     justify-content: center;
     min-height: 3.25rem;
     padding: 0.25rem;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     line-height: 1.2;
     white-space: normal;
   }
@@ -396,7 +412,7 @@ li.vazio strong { color: var(--texto); }
   .resumo strong { font-size: 1.25rem; }
 
   /* Um campo por linha */
-  form input, form select, form button { flex: 1 1 100%; }
+  form input:not([type="checkbox"]), form select, form button { flex: 1 1 100%; }
 
   /* Áreas de toque maiores */
   input:not([type="checkbox"]), select, button { min-height: 2.75rem; }

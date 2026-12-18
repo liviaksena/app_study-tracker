@@ -23,6 +23,7 @@
     <nav aria-label="Abas" data-rotulo="abas">
       <a href="#geral" data-aba="geral" data-texto="visaoGeral">Visão geral</a>
       <a href="#foco" data-aba="foco" data-texto="foco">Foco</a>
+      <a href="#rotina" data-aba="rotina" data-texto="rotina">Rotina</a>
       <a href="#materias" data-aba="materias" data-texto="materias">Matérias</a>
       <a href="#tarefas" data-aba="tarefas" data-texto="tarefasEProvas">Tarefas e provas</a>
     </nav>
@@ -69,6 +70,43 @@
         <p id="fase-timer" role="status"></p>
         <output id="relogio">00:00:00</output>
         <button id="btn-timer" type="button">Iniciar</button>
+      </section>
+    </div>
+
+    <div class="aba" id="aba-rotina" hidden>
+      <section>
+        <h2 data-texto="minhaSemana">Minha semana</h2>
+        <ul id="semana"></ul>
+      </section>
+
+      <section>
+        <h2 data-texto="novoBloco">Novo bloco</h2>
+        <form id="form-bloco">
+          <select id="dia-bloco" aria-label="Dia" data-rotulo="dia"></select>
+          <select id="materia-bloco" aria-label="Matéria" data-rotulo="materia"></select>
+          <input id="minutos-bloco" type="number" min="5" max="600" value="30" required aria-label="Minutos" data-rotulo="minutos">
+          <button data-texto="adicionar">Adicionar</button>
+        </form>
+      </section>
+
+      <section>
+        <h2 data-texto="sugerirTitulo">Sugerir uma semana</h2>
+        <form id="form-sugestao">
+          <fieldset id="dias-sugestao">
+            <legend data-texto="diasDeEstudo">Em quais dias você quer estudar?</legend>
+          </fieldset>
+          <label class="linha"><span data-texto="minutosPorDia">Minutos por dia</span>
+            <input id="minutos-sugestao" type="number" min="15" max="600" value="60" required>
+          </label>
+          <button data-texto="sugerir">Sugerir</button>
+        </form>
+        <div id="previa" hidden>
+          <p data-texto="avisoPrevia">Confira antes de usar. Isso substitui a rotina atual.</p>
+          <ul id="lista-previa"></ul>
+          <p id="fora-da-semana"></p>
+          <button id="btn-usar-sugestao" type="button" data-texto="usarRotina">Usar esta rotina</button>
+          <button id="btn-cancelar-sugestao" type="button" data-texto="cancelar">Cancelar</button>
+        </div>
       </section>
     </div>
 

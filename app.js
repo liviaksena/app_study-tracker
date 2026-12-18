@@ -9,6 +9,7 @@ const SEGUNDOS_DE_PAUSA = 5 * 60;
 let pausaTerminou = false;
 // Quais matérias estão com os conteúdos abertos (não precisa ser salvo)
 const materiasAbertas = new Set();
+let sugestao = null; // rotina sugerida, esperando você confirmar
 let materiaParaFocar = ""; // para continuar digitando depois de adicionar um conteúdo
 let audio = null; // usado para o aviso sonoro
 
@@ -56,7 +57,7 @@ const TEXTOS = {
     confirmarRemoverItem: 'Remover este item?',
     semPrazos: 'As tarefas e provas com data aparecem aqui.',
     pareCronometro: 'Pare o cronômetro antes de remover esta matéria.',
-    confirmarRemoverMateria: 'Remover "{materia}" e os conteúdos dela? O tempo já estudado continua contando nos totais.',
+    confirmarRemoverMateria: 'Remover "{materia}", os conteúdos e os blocos dela? O tempo já estudado continua contando nos totais.',
     semMateria: 'Sem matéria',
     adicioneMateria: 'Adicione uma matéria',
     adicionePrimeiro: 'Adicione uma matéria primeiro.',
@@ -98,6 +99,25 @@ const TEXTOS = {
     exemploConteudo2: 'Geometria',
     exemploConteudo3: 'Revolução Industrial',
     exemploConteudo4: 'Verbos no passado',
+    rotina: 'Rotina',
+    minhaSemana: 'Minha semana',
+    novoBloco: 'Novo bloco',
+    dia: 'Dia',
+    minutos: 'Minutos',
+    sugerirTitulo: 'Sugerir uma semana',
+    diasDeEstudo: 'Em quais dias você quer estudar?',
+    minutosPorDia: 'Minutos por dia',
+    sugerir: 'Sugerir',
+    avisoPrevia: 'Confira antes de usar. Isso substitui a rotina atual.',
+    usarRotina: 'Usar esta rotina',
+    cancelar: 'Cancelar',
+    descanso: 'Dia de descanso. Aproveite!',
+    cumprido: '✓ cumprido',
+    hojeMarca: ' · hoje',
+    escolhaUmDia: 'Escolha pelo menos um dia.',
+    foraDaSemana: 'Ficaram de fora desta semana: {materias}',
+    confirmarRemoverBloco: 'Remover este bloco?',
+    dicaRotina: 'Monte sua semana abaixo, bloco a bloco ou com uma sugestão.',
   },
   en: {
     titulo: 'Study Tracker',
@@ -138,7 +158,7 @@ const TEXTOS = {
     confirmarRemoverItem: 'Remove this item?',
     semPrazos: 'Tasks and exams with a date show up here.',
     pareCronometro: 'Stop the timer before removing this subject.',
-    confirmarRemoverMateria: 'Remove "{materia}" and its topics? Time already studied still counts in the totals.',
+    confirmarRemoverMateria: 'Remove "{materia}", its topics and routine blocks? Time already studied still counts in the totals.',
     semMateria: 'No subject',
     adicioneMateria: 'Add a subject',
     adicionePrimeiro: 'Add a subject first.',
@@ -180,6 +200,25 @@ const TEXTOS = {
     exemploConteudo2: 'Geometry',
     exemploConteudo3: 'Industrial Revolution',
     exemploConteudo4: 'Past tense verbs',
+    rotina: 'Routine',
+    minhaSemana: 'My week',
+    novoBloco: 'New block',
+    dia: 'Day',
+    minutos: 'Minutes',
+    sugerirTitulo: 'Suggest a week',
+    diasDeEstudo: 'Which days do you want to study?',
+    minutosPorDia: 'Minutes per day',
+    sugerir: 'Suggest',
+    avisoPrevia: 'Check before using it. This replaces your current routine.',
+    usarRotina: 'Use this routine',
+    cancelar: 'Cancel',
+    descanso: 'Rest day. Enjoy!',
+    cumprido: '✓ done',
+    hojeMarca: ' · today',
+    escolhaUmDia: 'Pick at least one day.',
+    foraDaSemana: 'Left out of this week: {materias}',
+    confirmarRemoverBloco: 'Remove this block?',
+    dicaRotina: 'Build your week below, block by block or from a suggestion.',
   },
 };
 
@@ -187,6 +226,7 @@ const TEXTOS = {
 //   materias: lista de nomes, ex.: ["Matemática", "Inglês"]
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
 //   conteudos: lista de { id, materia, titulo, estudado }
+//   rotina:   lista de { id, diaSemana (0 = segunda ... 6 = domingo), materia, minutos }
 //   idioma:   "pt-BR" ou "en"
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
@@ -199,7 +239,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
 }
 
 function carregarDados() {
@@ -328,6 +368,8 @@ function atualizarTela() {
   atualizarTarefas();
   atualizarPrazos();
   atualizarListaDeMaterias();
+  atualizarRotina();
+  caixasDeDias.forEach(({ rotulo }, dia) => (rotulo.children[1].textContent = nomeDoDia(dia)));
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
   atualizarBotaoDeExemplo();
@@ -363,16 +405,32 @@ function diasAtras(quantidade) {
   return data;
 }
 
-// Dias seguidos com estudo. Se hoje ainda não houve estudo, conta a partir de ontem
+// Dias seguidos com estudo. Se hoje ainda não houve estudo, conta a partir de ontem.
+// Com uma rotina montada, um dia sem blocos é descanso e não interrompe a sequência
 function contarSequencia() {
   const diasEstudados = new Set(estado.sessoes.map((sessao) => sessao.data));
-  let atraso = diasEstudados.has(formatarDataLocal()) ? 0 : 1;
+  const primeiroDia = [...diasEstudados].sort()[0];
   let sequencia = 0;
-  while (diasEstudados.has(formatarDataLocal(diasAtras(atraso)))) {
-    sequencia++;
-    atraso++;
+
+  for (let atraso = 0; primeiroDia; atraso++) {
+    const data = diasAtras(atraso);
+    const texto = formatarDataLocal(data);
+    if (texto < primeiroDia) break;
+
+    if (diasEstudados.has(texto)) sequencia++;
+    else if (atraso > 0 && !ehDescanso(data)) break;
   }
   return sequencia;
+}
+
+// 0 = segunda ... 6 = domingo
+function diaDaSemana(data) {
+  return (data.getDay() + 6) % 7;
+}
+
+function ehDescanso(data) {
+  if (!estado.rotina.length) return false;
+  return !estado.rotina.some((bloco) => bloco.diaSemana === diaDaSemana(data));
 }
 
 function atualizarGrafico() {
@@ -622,6 +680,8 @@ function removerMateria(nomeDaMateria) {
   if (!confirm(traduzir("confirmarRemoverMateria", { materia: nomeDaMateria }))) return;
   estado.materias = estado.materias.filter((materia) => materia !== nomeDaMateria);
   estado.conteudos = estado.conteudos.filter((conteudo) => conteudo.materia !== nomeDaMateria);
+  estado.rotina = estado.rotina.filter((bloco) => bloco.materia !== nomeDaMateria);
+  sugestao = null;
   materiasAbertas.delete(nomeDaMateria);
   salvarDados();
 }
@@ -643,12 +703,197 @@ function atualizarSelecoesDeMateria() {
   if (!estado.materias.length) caixa.add(new Option(traduzir("adicioneMateria"), ""));
 }
 
+/* ---------- Rotina ---------- */
+
+const DIAS = [0, 1, 2, 3, 4, 5, 6]; // 0 = segunda
+
+// 01/01/2024 foi uma segunda-feira, por isso serve de ponto de partida
+function nomeDoDia(diaSemana) {
+  const nome = new Date(2024, 0, 1 + diaSemana).toLocaleDateString(estado.idioma, { weekday: "long" });
+  return nome.charAt(0).toUpperCase() + nome.slice(1);
+}
+
+// Blocos já cumpridos nesta semana. Blocos da mesma matéria no mesmo dia somam as durações
+function blocosCumpridos(diaSemana) {
+  const data = new Date();
+  data.setDate(data.getDate() - diaDaSemana(data) + diaSemana);
+  const texto = formatarDataLocal(data);
+  const minutosPedidos = {};
+  const cumpridos = new Set();
+
+  for (const bloco of estado.rotina.filter((b) => b.diaSemana === diaSemana)) {
+    minutosPedidos[bloco.materia] = (minutosPedidos[bloco.materia] ?? 0) + bloco.minutos;
+    const estudado = somarSegundos(
+      estado.sessoes.filter((sessao) => sessao.data === texto && sessao.materia === bloco.materia)
+    );
+    if (estudado >= minutosPedidos[bloco.materia] * 60) cumpridos.add(bloco.id);
+  }
+  return cumpridos;
+}
+
+function opcoesDeDia() {
+  return DIAS.map((dia) => new Option(nomeDoDia(dia), dia));
+}
+
+function opcoesDeMateria() {
+  if (!estado.materias.length) return [new Option(traduzir("adicioneMateria"), "")];
+  return estado.materias.map((materia) => new Option(materia, materia));
+}
+
+// Depois de editado, um bloco de exemplo passa a ser seu
+function alterarBloco(bloco, mudanca) {
+  Object.assign(bloco, mudanca);
+  delete bloco.exemplo;
+  salvarDados();
+}
+
+function criarLinhaDeBloco(bloco, cumprido) {
+  const materia = document.createElement("select");
+  materia.setAttribute("aria-label", traduzir("materia"));
+  materia.append(...opcoesDeMateria());
+  materia.value = bloco.materia;
+  materia.onchange = () => alterarBloco(bloco, { materia: materia.value });
+
+  const minutos = document.createElement("input");
+  minutos.type = "number";
+  minutos.min = 5;
+  minutos.max = 600;
+  minutos.value = bloco.minutos;
+  minutos.setAttribute("aria-label", traduzir("minutos"));
+  minutos.onchange = () => {
+    const valor = Math.round(Number(minutos.value));
+    if (valor >= 5 && valor <= 600) alterarBloco(bloco, { minutos: valor });
+    else atualizarRotina(); // valor inválido: volta ao anterior
+  };
+
+  const dia = document.createElement("select");
+  dia.setAttribute("aria-label", traduzir("dia"));
+  dia.append(...opcoesDeDia());
+  dia.value = bloco.diaSemana;
+  dia.onchange = () => alterarBloco(bloco, { diaSemana: Number(dia.value) });
+
+  const linha = document.createElement("li");
+  linha.className = "bloco";
+  linha.append(materia, minutos, dia, criarBotaoRemover(() => removerBloco(bloco.id)));
+  if (cumprido) linha.append(criarElemento("small", traduzir("cumprido")));
+  return linha;
+}
+
+function removerBloco(idDoBloco) {
+  if (!confirm(traduzir("confirmarRemoverBloco"))) return;
+  estado.rotina = estado.rotina.filter((bloco) => bloco.id !== idDoBloco);
+  salvarDados();
+}
+
+function atualizarRotina() {
+  const hoje = diaDaSemana(new Date());
+
+  const dias = DIAS.map((diaSemana) => {
+    // Só dá para marcar como cumprido o que é de hoje ou de antes
+    const cumpridos = diaSemana <= hoje ? blocosCumpridos(diaSemana) : new Set();
+    const blocos = estado.rotina.filter((bloco) => bloco.diaSemana === diaSemana);
+
+    const titulo = criarElemento("strong", nomeDoDia(diaSemana) + (diaSemana === hoje ? traduzir("hojeMarca") : ""));
+    const lista = document.createElement("ul");
+    lista.append(...blocos.map((bloco) => criarLinhaDeBloco(bloco, cumpridos.has(bloco.id))));
+
+    const item = document.createElement("li");
+    item.className = diaSemana === hoje ? "dia hoje" : "dia";
+    item.append(titulo, blocos.length ? lista : criarElemento("small", traduzir("descanso")));
+    return item;
+  });
+  // Sem nenhum bloco, mostra o aviso em vez de sete dias de descanso
+  preencherLista("semana", estado.rotina.length ? dias : [], traduzir("dicaRotina"));
+
+  for (const [id, opcoes] of [["dia-bloco", opcoesDeDia()], ["materia-bloco", opcoesDeMateria()]]) {
+    const caixa = pegarElemento(id);
+    const anterior = caixa.value;
+    caixa.replaceChildren(...opcoes);
+    if (anterior !== "" && opcoes.some((opcao) => String(opcao.value) === anterior)) caixa.value = anterior;
+  }
+  atualizarPrevia();
+}
+
+/* ---------- Sugestão de rotina ---------- */
+
+// Divide o tempo em até 3 blocos por dia. Matérias com mais conteúdos pendentes aparecem mais
+function montarSugestao(dias, minutosPorDia) {
+  const blocosPorDia = Math.min(3, Math.max(1, Math.floor(minutosPorDia / 30)));
+  const materias = estado.materias
+    .map((nome) => ({
+      nome,
+      peso: 1 + estado.conteudos.filter((c) => c.materia === nome && !c.estudado).length,
+      vezes: 0,
+    }))
+    .sort((a, b) => b.peso - a.peso);
+
+  // Cada vaga vai para quem tem mais peso em relação ao que já recebeu.
+  // Quem ainda não recebeu nada tem prioridade
+  const vagas = dias.length * blocosPorDia;
+  for (let vaga = 0; vaga < vagas; vaga++) {
+    const semVaga = materias.find((materia) => materia.vezes === 0);
+    const escolhida =
+      semVaga ?? materias.reduce((melhor, m) => (m.peso / (m.vezes + 1) > melhor.peso / (melhor.vezes + 1) ? m : melhor));
+    escolhida.vezes++;
+  }
+  const fora = materias.filter((materia) => materia.vezes === 0).map((materia) => materia.nome);
+
+  const blocos = [];
+  const duracao = Math.floor(minutosPorDia / blocosPorDia);
+  for (const diaSemana of dias) {
+    const doDia = [];
+    for (let i = 0; i < blocosPorDia; i++) {
+      // Prefere quem tem mais vagas sobrando e ainda não está neste dia
+      const disponiveis = materias.filter((m) => m.vezes > 0).sort((a, b) => b.vezes - a.vezes);
+      const materia = disponiveis.find((m) => !doDia.some((b) => b.materia === m.nome)) ?? disponiveis[0];
+      materia.vezes--;
+
+      // O primeiro bloco recebe a sobra da divisão
+      const minutos = i === 0 ? minutosPorDia - duracao * (blocosPorDia - 1) : duracao;
+      const repetido = doDia.find((b) => b.materia === materia.nome);
+      if (repetido) repetido.minutos += minutos;
+      else doDia.push({ diaSemana, materia: materia.nome, minutos });
+    }
+    blocos.push(...doDia);
+  }
+  return { blocos, fora };
+}
+
+function atualizarPrevia() {
+  pegarElemento("previa").hidden = !sugestao;
+  if (!sugestao) return;
+
+  const linhas = sugestao.blocos.map((bloco) =>
+    criarElemento("li", `${nomeDoDia(bloco.diaSemana)} · ${bloco.materia} · ${bloco.minutos}min`)
+  );
+  pegarElemento("lista-previa").replaceChildren(...linhas);
+  pegarElemento("fora-da-semana").textContent = sugestao.fora.length
+    ? traduzir("foraDaSemana", { materias: sugestao.fora.join(", ") })
+    : "";
+}
+
+// Cria as 7 caixinhas de dias uma vez, com segunda a sexta marcadas
+function criarCaixasDeDias() {
+  const caixas = DIAS.map((dia) => {
+    const caixa = document.createElement("input");
+    caixa.type = "checkbox";
+    caixa.value = dia;
+    caixa.checked = dia < 5;
+
+    const rotulo = document.createElement("label");
+    rotulo.append(caixa, criarElemento("span", nomeDoDia(dia)));
+    return { caixa, rotulo };
+  });
+  pegarElemento("dias-sugestao").append(...caixas.map((item) => item.rotulo));
+  return caixas;
+}
+
 /* ---------- Dados de exemplo ---------- */
 
 // Tudo o que é criado aqui é marcado como exemplo, para poder ser removido
 // depois sem tocar no que você cadastrou
 function temExemplo() {
-  return [...estado.sessoes, ...estado.tarefas, ...estado.conteudos].some((item) => item.exemplo);
+  return [...estado.sessoes, ...estado.tarefas, ...estado.conteudos, ...estado.rotina].some((item) => item.exemplo);
 }
 
 function atualizarBotaoDeExemplo() {
@@ -661,6 +906,10 @@ function carregarExemplo() {
   estado.materias.push(...novas);
   estado.materiasDeExemplo = novas;
   carregarConteudosDeExemplo(materias);
+  // [dia da semana, posição da matéria, minutos]
+  [[0, 0, 50], [1, 1, 45], [2, 0, 45], [3, 2, 30], [4, 1, 45]].forEach(([diaSemana, posicao, minutos], indice) => {
+    estado.rotina.push({ id: Date.now() + indice, diaSemana, materia: materias[posicao], minutos, exemplo: true });
+  });
 
   // [quantos dias atrás, posição da matéria, minutos]
   const sessoes = [
@@ -714,7 +963,8 @@ function removerExemplo() {
   estado.conteudos = estado.conteudos.filter((conteudo) => !conteudo.exemplo);
 
   // Uma matéria de exemplo fica se você já a usou em algo seu
-  const emUso = new Set([...estado.sessoes, ...estado.tarefas, ...estado.conteudos].map((item) => item.materia));
+  estado.rotina = estado.rotina.filter((bloco) => !bloco.exemplo);
+  const emUso = new Set([...estado.sessoes, ...estado.tarefas, ...estado.conteudos, ...estado.rotina].map((item) => item.materia));
   if (estado.timer) emUso.add(estado.timer.materia);
   estado.materias = estado.materias.filter(
     (materia) => !estado.materiasDeExemplo?.includes(materia) || emUso.has(materia)
@@ -936,6 +1186,43 @@ pegarElemento("btn-exemplo").onclick = () => {
 pegarElemento("btn-tema").onclick = () => {
   estado.tema = temaAtual() === "escuro" ? "claro" : "escuro";
   salvarDados();
+};
+
+pegarElemento("form-bloco").onsubmit = (evento) => {
+  evento.preventDefault();
+  const materia = pegarElemento("materia-bloco").value;
+  if (!materia) return alert(traduzir("adicionePrimeiro"));
+
+  estado.rotina.push({
+    id: Date.now(),
+    diaSemana: Number(pegarElemento("dia-bloco").value),
+    materia,
+    minutos: Math.round(Number(pegarElemento("minutos-bloco").value)),
+  });
+  salvarDados();
+};
+
+const caixasDeDias = criarCaixasDeDias();
+
+pegarElemento("form-sugestao").onsubmit = (evento) => {
+  evento.preventDefault();
+  if (!estado.materias.length) return alert(traduzir("adicionePrimeiro"));
+  const dias = caixasDeDias.filter(({ caixa }) => caixa.checked).map(({ caixa }) => Number(caixa.value));
+  if (!dias.length) return alert(traduzir("escolhaUmDia"));
+
+  sugestao = montarSugestao(dias, Math.round(Number(pegarElemento("minutos-sugestao").value)));
+  atualizarPrevia();
+};
+
+pegarElemento("btn-usar-sugestao").onclick = () => {
+  estado.rotina = sugestao.blocos.map((bloco, indice) => ({ id: Date.now() + indice, ...bloco }));
+  sugestao = null;
+  salvarDados();
+};
+
+pegarElemento("btn-cancelar-sugestao").onclick = () => {
+  sugestao = null;
+  atualizarPrevia();
 };
 
 window.addEventListener("hashchange", mostrarAba);
