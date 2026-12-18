@@ -118,6 +118,17 @@ const TEXTOS = {
     foraDaSemana: 'Ficaram de fora desta semana: {materias}',
     confirmarRemoverBloco: 'Remover este bloco?',
     dicaRotina: 'Monte sua semana abaixo, bloco a bloco ou com uma sugestão.',
+    lembretes: 'Lembretes',
+    rotinaDeHoje: 'Sua rotina de hoje',
+    lembreteAtrasada: '"{titulo}" ficou para trás. Que tal retomar hoje?',
+    lembreteHoje: '"{titulo}" é para hoje. Você consegue!',
+    lembreteAmanha: '"{titulo}" é para amanhã. Que tal começar com 25 minutos?',
+    lembreteDoisDias: '"{titulo}" é em 2 dias. Um pouco hoje já ajuda.',
+    lembreteBloco: 'Próximo na sua rotina: {materia}, {minutos} min. Vamos começar?',
+    verTarefa: 'Ver',
+    comecar: 'Começar',
+    dispensar: 'Agora não',
+    semRotinaHoje: 'Monte sua semana na aba Rotina para saber o que estudar hoje.',
   },
   en: {
     titulo: 'Study Tracker',
@@ -219,6 +230,17 @@ const TEXTOS = {
     foraDaSemana: 'Left out of this week: {materias}',
     confirmarRemoverBloco: 'Remove this block?',
     dicaRotina: 'Build your week below, block by block or from a suggestion.',
+    lembretes: 'Reminders',
+    rotinaDeHoje: 'Your routine today',
+    lembreteAtrasada: '"{titulo}" slipped past its date. How about picking it up today?',
+    lembreteHoje: '"{titulo}" is due today. You can do it!',
+    lembreteAmanha: '"{titulo}" is due tomorrow. How about starting with 25 minutes?',
+    lembreteDoisDias: '"{titulo}" is due in 2 days. A little today helps.',
+    lembreteBloco: 'Next in your routine: {materia}, {minutos} min. Shall we start?',
+    verTarefa: 'View',
+    comecar: 'Start',
+    dispensar: 'Not now',
+    semRotinaHoje: 'Build your week in the Routine tab to know what to study today.',
   },
 };
 
@@ -228,6 +250,7 @@ const TEXTOS = {
 //   conteudos: lista de { id, materia, titulo, estudado }
 //   rotina:   lista de { id, diaSemana (0 = segunda ... 6 = domingo), materia, minutos }
 //   idioma:   "pt-BR" ou "en"
+//   dispensados: { data, chaves } - lembretes que você adiou hoje
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
 //   tema:     "claro", "escuro" ou "" (segue o aparelho)
@@ -239,7 +262,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
 }
 
 function carregarDados() {
@@ -362,6 +385,8 @@ function adicionarSessao(materia, data, segundos) {
 function atualizarTela() {
   traduzirPagina();
   aplicarTema();
+  atualizarLembretes();
+  atualizarRotinaDeHoje();
   atualizarResumoEMeta();
   atualizarGrafico();
   atualizarProgressoDasMaterias();
@@ -886,6 +911,119 @@ function criarCaixasDeDias() {
   });
   pegarElemento("dias-sugestao").append(...caixas.map((item) => item.rotulo));
   return caixas;
+}
+
+/* ---------- Lembretes e rotina de hoje ---------- */
+
+function blocosDeHoje() {
+  const hoje = diaDaSemana(new Date());
+  return estado.rotina.filter((bloco) => bloco.diaSemana === hoje);
+}
+
+// Leva para a aba Foco com a matéria já escolhida
+function comecarBloco(bloco) {
+  if (!estado.timer) pegarElemento("materia-timer").value = bloco.materia;
+  window.location.hash = "foco";
+}
+
+// Todos os lembretes possíveis, do mais urgente para o menos urgente
+function listarLembretes() {
+  const datas = [0, 1, 2].map((dias) => formatarDataLocal(diasAtras(-dias))); // hoje, amanhã, depois
+  const pendentes = estado.tarefas.filter((tarefa) => !tarefa.concluida && tarefa.prazo).sort(compararTarefas);
+  const verTarefas = () => (window.location.hash = "tarefas");
+
+  const nomeDaTarefa = (tarefa) =>
+    tarefa.tipo === "prova" ? `${traduzir("prova")}: ${tarefa.titulo}` : tarefa.titulo;
+  const criar = (tarefa, chave) => ({
+    chave: `tarefa:${tarefa.id}`,
+    texto: traduzir(chave, { titulo: nomeDaTarefa(tarefa) }),
+    botao: "verTarefa",
+    acao: verTarefas,
+  });
+
+  const atrasadas = pendentes.filter((tarefa) => tarefa.prazo < datas[0]).map((t) => criar(t, "lembreteAtrasada"));
+  const chaves = ["lembreteHoje", "lembreteAmanha", "lembreteDoisDias"];
+  const proximas = pendentes
+    .filter((tarefa) => datas.includes(tarefa.prazo))
+    .map((tarefa) => criar(tarefa, chaves[datas.indexOf(tarefa.prazo)]));
+
+  return [...atrasadas, ...proximas];
+}
+
+function lembreteDoProximoBloco(dispensados) {
+  const cumpridos = blocosCumpridos(diaDaSemana(new Date()));
+  const bloco = blocosDeHoje().find((b) => !cumpridos.has(b.id) && !dispensados.includes(`bloco:${b.id}`));
+  if (!bloco) return [];
+  return [{
+    chave: `bloco:${bloco.id}`,
+    texto: traduzir("lembreteBloco", { materia: bloco.materia, minutos: bloco.minutos }),
+    botao: "comecar",
+    acao: () => comecarBloco(bloco),
+  }];
+}
+
+// "Agora não" vale só até o fim do dia
+function dispensadosHoje() {
+  return estado.dispensados.data === formatarDataLocal() ? estado.dispensados.chaves : [];
+}
+
+function dispensarLembrete(chave) {
+  estado.dispensados = { data: formatarDataLocal(), chaves: [...dispensadosHoje(), chave] };
+  salvarDados();
+}
+
+function atualizarLembretes() {
+  const dispensados = dispensadosHoje();
+  const lembretes = [...listarLembretes(), ...lembreteDoProximoBloco(dispensados)]
+    .filter((lembrete) => !dispensados.includes(lembrete.chave))
+    .slice(0, 3);
+
+  const itens = lembretes.map((lembrete) => {
+    const abrir = criarElemento("button", traduzir(lembrete.botao));
+    abrir.type = "button";
+    abrir.className = "principal";
+    abrir.onclick = lembrete.acao;
+
+    const adiar = criarElemento("button", traduzir("dispensar"));
+    adiar.type = "button";
+    adiar.onclick = () => dispensarLembrete(lembrete.chave);
+
+    const botoes = document.createElement("div");
+    botoes.append(abrir, adiar);
+
+    const item = document.createElement("li");
+    item.className = "lembrete";
+    item.append(criarElemento("span", lembrete.texto), botoes);
+    return item;
+  });
+
+  pegarElemento("lembretes").replaceChildren(...itens);
+  pegarElemento("cartao-lembretes").hidden = !itens.length;
+}
+
+function atualizarRotinaDeHoje() {
+  const cumpridos = blocosCumpridos(diaDaSemana(new Date()));
+  const itens = blocosDeHoje().map((bloco) => {
+    const item = document.createElement("li");
+    item.append(criarElemento("span", `${bloco.materia} · ${bloco.minutos}min`));
+
+    if (cumpridos.has(bloco.id)) {
+      item.append(criarElemento("small", traduzir("cumprido")));
+    } else {
+      const botao = criarElemento("button", traduzir("comecar"));
+      botao.type = "button";
+      botao.className = "principal";
+      botao.onclick = () => comecarBloco(bloco);
+      item.append(botao);
+    }
+    return item;
+  });
+
+  // Sem rotina: convite para montar. Com rotina, mas nada hoje: descanso
+  if (!estado.rotina.length) return preencherLista("rotina-hoje", [], traduzir("semRotinaHoje"));
+  pegarElemento("rotina-hoje").replaceChildren(
+    ...(itens.length ? itens : [criarElemento("li", traduzir("descanso"))])
+  );
 }
 
 /* ---------- Dados de exemplo ---------- */

@@ -22,6 +22,7 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 - Interface em abas: Visão geral, Foco, Rotina, Matérias, e Tarefas e provas
 - Cadastro de matérias, com o tempo total de cada uma
 - Conteúdos dentro de cada matéria, com barra de progresso
+- Lembretes gentis sobre tarefas, provas e o próximo bloco, e a rotina de hoje na visão geral
 - Rotina semanal editável, com sugestão automática e dias de descanso que não zeram a sequência
 - Cronômetro, que continua contando se a página for recarregada
 - Tempo de hoje e da semana (começando na segunda)
