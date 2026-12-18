@@ -10,6 +10,8 @@ let pausaTerminou = false;
 // Quais matérias estão com os conteúdos abertos (não precisa ser salvo)
 const materiasAbertas = new Set();
 let sugestao = null; // rotina sugerida, esperando você confirmar
+let materiaEmEdicao = ""; // matéria cujo nome está sendo editado
+let nomeDigitado = ""; // guarda o que foi digitado caso a tela seja redesenhada
 let materiaParaFocar = ""; // para continuar digitando depois de adicionar um conteúdo
 let audio = null; // usado para o aviso sonoro
 
@@ -139,6 +141,9 @@ const TEXTOS = {
     feito: '✓ feito',
     ir: 'Ir',
     pular: 'Pular',
+    editar: 'Editar',
+    salvar: 'Salvar',
+    nomeDaMateria: 'Nome da matéria',
   },
   en: {
     titulo: 'Study Tracker',
@@ -261,6 +266,9 @@ const TEXTOS = {
     feito: '✓ done',
     ir: 'Go',
     pular: 'Skip',
+    editar: 'Edit',
+    salvar: 'Save',
+    nomeDaMateria: 'Subject name',
   },
 };
 
@@ -625,7 +633,21 @@ function atualizarListaDeMaterias() {
 
     const cabecalho = document.createElement("div");
     cabecalho.className = "cabecalho-materia";
-    cabecalho.append(criarElemento("span", texto), criarBotaoRemover(() => removerMateria(nomeDaMateria)));
+    if (materiaEmEdicao === nomeDaMateria) {
+      const { formulario, campo } = criarFormularioDeNome(nomeDaMateria);
+      campoParaFocar = campo;
+      cabecalho.append(formulario);
+    } else {
+      const editar = criarElemento("button", traduzir("editar"));
+      editar.type = "button";
+      editar.className = "secundario";
+      editar.onclick = () => editarMateria(nomeDaMateria);
+
+      const botoes = document.createElement("div");
+      botoes.className = "botoes";
+      botoes.append(editar, criarBotaoRemover(() => removerMateria(nomeDaMateria)));
+      cabecalho.append(criarElemento("span", texto), botoes);
+    }
 
     const item = document.createElement("li");
     item.className = "materia";
@@ -664,6 +686,60 @@ function atualizarListaDeMaterias() {
   preencherLista("lista-materias", itens, traduzir("semMaterias"));
   campoParaFocar?.focus(); // só funciona depois que o campo está na tela
   materiaParaFocar = "";
+}
+
+/* ---------- Editar o nome de uma matéria ---------- */
+
+function editarMateria(nome) {
+  materiaEmEdicao = nome; // com "", sai do modo de edição
+  nomeDigitado = nome;
+  atualizarTela();
+}
+
+function criarFormularioDeNome(nomeAtual) {
+  const campo = document.createElement("input");
+  campo.value = nomeDigitado;
+  campo.maxLength = 40;
+  campo.required = true;
+  campo.setAttribute("aria-label", traduzir("nomeDaMateria"));
+  campo.oninput = () => (nomeDigitado = campo.value);
+  campo.onkeydown = (evento) => {
+    if (evento.key === "Escape") editarMateria("");
+  };
+
+  const cancelar = criarElemento("button", traduzir("cancelar"));
+  cancelar.type = "button";
+  cancelar.onclick = () => editarMateria("");
+
+  const formulario = document.createElement("form");
+  formulario.append(campo, criarElemento("button", traduzir("salvar")), cancelar);
+  formulario.onsubmit = (evento) => {
+    evento.preventDefault();
+    renomearMateria(nomeAtual, campo.value.trim());
+  };
+  return { formulario, campo };
+}
+
+// O nome é o que liga a matéria ao resto, por isso é trocado em todos os lugares
+function renomearMateria(antigo, novo) {
+  if (!novo) return;
+  const jaExiste = estado.materias.some(
+    (materia) => materia !== antigo && materia.toLowerCase() === novo.toLowerCase()
+  );
+  if (jaExiste) return alert(traduzir("materiaExiste"));
+
+  estado.materias = estado.materias.map((materia) => (materia === antigo ? novo : materia));
+  for (const item of [...estado.sessoes, ...estado.conteudos, ...estado.rotina, ...estado.tarefas]) {
+    if (item.materia === antigo) item.materia = novo;
+  }
+  if (estado.timer?.materia === antigo) estado.timer.materia = novo;
+  // Uma matéria de exemplo que você renomeou passa a ser sua
+  estado.materiasDeExemplo = estado.materiasDeExemplo?.filter((materia) => materia !== antigo);
+
+  if (materiasAbertas.delete(antigo)) materiasAbertas.add(novo);
+  sugestao = null; // a prévia ainda teria o nome antigo
+  materiaEmEdicao = "";
+  salvarDados();
 }
 
 /* ---------- Conteúdos de cada matéria ---------- */

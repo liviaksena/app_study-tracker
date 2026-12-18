@@ -20,7 +20,7 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 - Botão para carregar (e depois remover) dados de exemplo
 - Idioma em português (BR) ou inglês, escolhido no botão 🌐
 - Interface em abas: Visão geral, Foco, Rotina, Matérias, e Tarefas e provas
-- Cadastro de matérias, com o tempo total de cada uma
+- Cadastro e edição de matérias, com o tempo total de cada uma
 - Conteúdos dentro de cada matéria, com barra de progresso
 - Saudação conforme o horário e guia de primeiros passos
 - Lembretes gentis sobre tarefas, provas e o próximo bloco, e a rotina de hoje na visão geral

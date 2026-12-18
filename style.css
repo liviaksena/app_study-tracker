@@ -389,6 +389,12 @@ li.lembrete button:not(.principal) { background: var(--cartao); }
 button.discreto { margin-top: var(--espaco-p); background: none; color: var(--texto-suave); }
 button.discreto:hover { background: var(--lavanda-clara); }
 
+/* ---------- Editar nome da matéria ---------- */
+.cabecalho-materia .botoes { display: flex; gap: 0.5rem; }
+li button.secundario { background: var(--lavanda-clara); }
+li button.secundario:hover { background: var(--lavanda); }
+.cabecalho-materia form { width: 100%; margin: 0; }
+
 /* ---------- Avisos de "nada por aqui" ---------- */
 li.vazio,
 #grafico li.vazio {
