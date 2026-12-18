@@ -305,6 +305,19 @@ li input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-co
 li.concluida span { text-decoration: line-through; color: var(--texto-suave); }
 #lista-tarefas { margin-top: 0.5rem; }
 
+/* ---------- Matérias e conteúdos ---------- */
+li.materia { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+.cabecalho-materia { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.cabecalho-materia span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+li.materia progress { margin-top: 0.5rem; }
+li.materia small { color: var(--texto-suave); }
+li.materia summary { padding: 0.5rem 0; cursor: pointer; font-weight: 600; }
+li.materia li { background: var(--cartao); margin-top: 0.5rem; }
+li.materia li.vazio { background: none; }
+li.materia form { margin-top: 0.75rem; }
+li.materia form button { padding: 0.7rem 1rem; font-size: 1rem; background: var(--lavanda); }
+li.materia form button:hover { background: var(--lavanda-escura); }
+
 /* ---------- Avisos de "nada por aqui" ---------- */
 li.vazio,
 #grafico li.vazio {

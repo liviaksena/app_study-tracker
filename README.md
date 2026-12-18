@@ -21,6 +21,7 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 - Idioma em português (BR) ou inglês, escolhido no botão 🌐
 - Interface em abas: Visão geral, Foco, Matérias, e Tarefas e provas
 - Cadastro de matérias, com o tempo total de cada uma
+- Conteúdos dentro de cada matéria, com barra de progresso
 - Cronômetro, que continua contando se a página for recarregada
 - Tempo de hoje e da semana (começando na segunda)
 - Meta semanal em horas

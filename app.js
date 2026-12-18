@@ -7,6 +7,9 @@ const SEGUNDOS_DE_PAUSA = 5 * 60;
 
 // Fica true quando uma pausa termina, para mostrar o aviso na tela
 let pausaTerminou = false;
+// Quais matérias estão com os conteúdos abertos (não precisa ser salvo)
+const materiasAbertas = new Set();
+let materiaParaFocar = ""; // para continuar digitando depois de adicionar um conteúdo
 let audio = null; // usado para o aviso sonoro
 
 // Atalho para buscar um elemento do HTML pelo id
@@ -53,7 +56,7 @@ const TEXTOS = {
     confirmarRemoverItem: 'Remover este item?',
     semPrazos: 'As tarefas e provas com data aparecem aqui.',
     pareCronometro: 'Pare o cronômetro antes de remover esta matéria.',
-    confirmarRemoverMateria: 'Remover "{materia}"? O tempo já estudado continua contando nos totais.',
+    confirmarRemoverMateria: 'Remover "{materia}" e os conteúdos dela? O tempo já estudado continua contando nos totais.',
     semMateria: 'Sem matéria',
     adicioneMateria: 'Adicione uma matéria',
     adicionePrimeiro: 'Adicione uma matéria primeiro.',
@@ -84,6 +87,17 @@ const TEXTOS = {
     ativarClaro: 'Ativar modo claro',
     versaoNova: 'Há uma versão nova do app.',
     atualizar: 'Atualizar',
+    conteudos: 'Conteúdos',
+    progressoConteudos: '{feitos} de {total} conteúdos',
+    semConteudos: 'Nenhum conteúdo ainda',
+    dicaConteudos: 'Divida a matéria em partes pequenas, como "Capítulo 1".',
+    exConteudo: 'Novo conteúdo',
+    conteudoExiste: 'Esse conteúdo já existe nesta matéria.',
+    confirmarRemoverConteudo: 'Remover o conteúdo "{titulo}"?',
+    exemploConteudo1: 'Funções',
+    exemploConteudo2: 'Geometria',
+    exemploConteudo3: 'Revolução Industrial',
+    exemploConteudo4: 'Verbos no passado',
   },
   en: {
     titulo: 'Study Tracker',
@@ -124,7 +138,7 @@ const TEXTOS = {
     confirmarRemoverItem: 'Remove this item?',
     semPrazos: 'Tasks and exams with a date show up here.',
     pareCronometro: 'Stop the timer before removing this subject.',
-    confirmarRemoverMateria: 'Remove "{materia}"? Time already studied still counts in the totals.',
+    confirmarRemoverMateria: 'Remove "{materia}" and its topics? Time already studied still counts in the totals.',
     semMateria: 'No subject',
     adicioneMateria: 'Add a subject',
     adicionePrimeiro: 'Add a subject first.',
@@ -155,12 +169,24 @@ const TEXTOS = {
     ativarClaro: 'Switch to light mode',
     versaoNova: 'A new version of the app is available.',
     atualizar: 'Update',
+    conteudos: 'Topics',
+    progressoConteudos: '{feitos} of {total} topics',
+    semConteudos: 'No topics yet',
+    dicaConteudos: 'Split the subject into small parts, like "Chapter 1".',
+    exConteudo: 'New topic',
+    conteudoExiste: 'This topic already exists in this subject.',
+    confirmarRemoverConteudo: 'Remove the topic "{titulo}"?',
+    exemploConteudo1: 'Functions',
+    exemploConteudo2: 'Geometry',
+    exemploConteudo3: 'Industrial Revolution',
+    exemploConteudo4: 'Past tense verbs',
   },
 };
 
 // "estado" guarda todos os dados do app:
 //   materias: lista de nomes, ex.: ["Matemática", "Inglês"]
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
+//   conteudos: lista de { id, materia, titulo, estudado }
 //   idioma:   "pt-BR" ou "en"
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
@@ -173,7 +199,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
+  return { materias: [], sessoes: [], conteudos: [], tarefas: [], meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
 }
 
 function carregarDados() {
@@ -405,10 +431,10 @@ function atualizarProgressoDasMaterias() {
 }
 
 // Aviso amigável para quando ainda não há nada para mostrar
-function criarAvisoDeVazio(dica) {
+function criarAvisoDeVazio(dica, titulo = "nadaAinda") {
   const aviso = document.createElement("li");
   aviso.className = "vazio";
-  aviso.append(criarElemento("strong", traduzir("nadaAinda")), criarElemento("span", dica));
+  aviso.append(criarElemento("strong", traduzir(titulo)), criarElemento("span", dica));
   return aviso;
 }
 
@@ -485,15 +511,108 @@ function atualizarPrazos() {
 }
 
 function atualizarListaDeMaterias() {
+  let campoParaFocar = null;
+
   const itens = estado.materias.map((nomeDaMateria) => {
     const sessoesDaMateria = estado.sessoes.filter((sessao) => sessao.materia === nomeDaMateria);
     const texto = `${nomeDaMateria}: ${formatarTempo(somarSegundos(sessoesDaMateria))}`;
+    const conteudos = estado.conteudos.filter((conteudo) => conteudo.materia === nomeDaMateria);
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "cabecalho-materia";
+    cabecalho.append(criarElemento("span", texto), criarBotaoRemover(() => removerMateria(nomeDaMateria)));
 
     const item = document.createElement("li");
-    item.append(criarElemento("span", texto), criarBotaoRemover(() => removerMateria(nomeDaMateria)));
+    item.className = "materia";
+    item.append(cabecalho);
+
+    if (conteudos.length) {
+      const feitos = conteudos.filter((conteudo) => conteudo.estudado).length;
+      const barra = document.createElement("progress");
+      barra.max = conteudos.length;
+      barra.value = feitos;
+      barra.setAttribute("aria-label", nomeDaMateria);
+      const resumo = traduzir("progressoConteudos", { feitos, total: conteudos.length });
+      item.append(barra, criarElemento("small", resumo));
+    }
+
+    // <details> abre e fecha sozinho; só guardamos quais estão abertos
+    const detalhes = document.createElement("details");
+    detalhes.open = materiasAbertas.has(nomeDaMateria);
+    detalhes.ontoggle = () => {
+      if (detalhes.open) materiasAbertas.add(nomeDaMateria);
+      else materiasAbertas.delete(nomeDaMateria);
+    };
+
+    const lista = document.createElement("ul");
+    const linhas = conteudos.map(criarLinhaDeConteudo);
+    lista.append(...(linhas.length ? linhas : [criarAvisoDeVazio(traduzir("dicaConteudos"), "semConteudos")]));
+
+    const { formulario, campo } = criarFormularioDeConteudo(nomeDaMateria);
+    if (materiaParaFocar === nomeDaMateria) campoParaFocar = campo;
+
+    detalhes.append(criarElemento("summary", traduzir("conteudos")), lista, formulario);
+    item.append(detalhes);
     return item;
   });
+
   preencherLista("lista-materias", itens, traduzir("semMaterias"));
+  campoParaFocar?.focus(); // só funciona depois que o campo está na tela
+  materiaParaFocar = "";
+}
+
+/* ---------- Conteúdos de cada matéria ---------- */
+
+function criarLinhaDeConteudo(conteudo) {
+  const caixa = document.createElement("input");
+  caixa.type = "checkbox";
+  caixa.checked = conteudo.estudado;
+  caixa.onchange = () => {
+    conteudo.estudado = caixa.checked;
+    salvarDados();
+  };
+
+  const rotulo = document.createElement("label");
+  rotulo.append(caixa, criarElemento("span", conteudo.titulo));
+
+  const linha = document.createElement("li");
+  linha.className = conteudo.estudado ? "concluida" : "";
+  linha.append(rotulo, criarBotaoRemover(() => removerConteudo(conteudo)));
+  return linha;
+}
+
+function criarFormularioDeConteudo(materia) {
+  const campo = document.createElement("input");
+  campo.placeholder = traduzir("exConteudo");
+  campo.setAttribute("aria-label", traduzir("exConteudo"));
+  campo.maxLength = 80;
+  campo.required = true;
+
+  const formulario = document.createElement("form");
+  formulario.append(campo, criarElemento("button", traduzir("adicionar")));
+  formulario.onsubmit = (evento) => {
+    evento.preventDefault();
+    adicionarConteudo(materia, campo.value.trim());
+  };
+  return { formulario, campo };
+}
+
+function adicionarConteudo(materia, titulo) {
+  if (!titulo) return;
+  const jaExiste = estado.conteudos.some(
+    (conteudo) => conteudo.materia === materia && conteudo.titulo.toLowerCase() === titulo.toLowerCase()
+  );
+  if (jaExiste) return alert(traduzir("conteudoExiste"));
+
+  estado.conteudos.push({ id: Date.now(), materia, titulo, estudado: false });
+  materiaParaFocar = materia;
+  salvarDados();
+}
+
+function removerConteudo(conteudo) {
+  if (!confirm(traduzir("confirmarRemoverConteudo", { titulo: conteudo.titulo }))) return;
+  estado.conteudos = estado.conteudos.filter((outro) => outro.id !== conteudo.id);
+  salvarDados();
 }
 
 function removerMateria(nomeDaMateria) {
@@ -502,6 +621,8 @@ function removerMateria(nomeDaMateria) {
   }
   if (!confirm(traduzir("confirmarRemoverMateria", { materia: nomeDaMateria }))) return;
   estado.materias = estado.materias.filter((materia) => materia !== nomeDaMateria);
+  estado.conteudos = estado.conteudos.filter((conteudo) => conteudo.materia !== nomeDaMateria);
+  materiasAbertas.delete(nomeDaMateria);
   salvarDados();
 }
 
@@ -527,7 +648,7 @@ function atualizarSelecoesDeMateria() {
 // Tudo o que é criado aqui é marcado como exemplo, para poder ser removido
 // depois sem tocar no que você cadastrou
 function temExemplo() {
-  return [...estado.sessoes, ...estado.tarefas].some((item) => item.exemplo);
+  return [...estado.sessoes, ...estado.tarefas, ...estado.conteudos].some((item) => item.exemplo);
 }
 
 function atualizarBotaoDeExemplo() {
@@ -539,6 +660,7 @@ function carregarExemplo() {
   const novas = materias.filter((materia) => !estado.materias.includes(materia));
   estado.materias.push(...novas);
   estado.materiasDeExemplo = novas;
+  carregarConteudosDeExemplo(materias);
 
   // [quantos dias atrás, posição da matéria, minutos]
   const sessoes = [
@@ -572,12 +694,27 @@ function carregarExemplo() {
   });
 }
 
+function carregarConteudosDeExemplo(materias) {
+  // [posição da matéria, já estudado]
+  const conteudos = [[0, true], [0, false], [1, false], [2, true]];
+  conteudos.forEach(([posicao, estudado], indice) => {
+    estado.conteudos.push({
+      id: Date.now() + indice,
+      materia: materias[posicao],
+      titulo: traduzir(`exemploConteudo${indice + 1}`),
+      estudado,
+      exemplo: true,
+    });
+  });
+}
+
 function removerExemplo() {
   estado.sessoes = estado.sessoes.filter((sessao) => !sessao.exemplo);
   estado.tarefas = estado.tarefas.filter((tarefa) => !tarefa.exemplo);
+  estado.conteudos = estado.conteudos.filter((conteudo) => !conteudo.exemplo);
 
   // Uma matéria de exemplo fica se você já a usou em algo seu
-  const emUso = new Set([...estado.sessoes, ...estado.tarefas].map((item) => item.materia));
+  const emUso = new Set([...estado.sessoes, ...estado.tarefas, ...estado.conteudos].map((item) => item.materia));
   if (estado.timer) emUso.add(estado.timer.materia);
   estado.materias = estado.materias.filter(
     (materia) => !estado.materiasDeExemplo?.includes(materia) || emUso.has(materia)
