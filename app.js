@@ -82,8 +82,8 @@ const TEXTOS = {
     fimDaPausa: 'Pausa encerrada. Inicie o próximo foco quando quiser',
     pularPausa: 'Pular pausa',
     nadaAinda: 'Nada por aqui ainda',
-    semMaterias: 'Cadastre sua primeira matéria no campo acima. 📚',
-    semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui. ⏱️',
+    semMaterias: 'Cadastre sua primeira matéria no campo acima.',
+    semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui.',
     ativarEscuro: 'Ativar modo escuro',
     ativarClaro: 'Ativar modo claro',
     versaoNova: 'Há uma versão nova do app.',
@@ -129,6 +129,16 @@ const TEXTOS = {
     comecar: 'Começar',
     dispensar: 'Agora não',
     semRotinaHoje: 'Monte sua semana na aba Rotina para saber o que estudar hoje.',
+    bomDia: 'Bom dia! Um passo de cada vez.',
+    boaTarde: 'Boa tarde! Que bom te ver por aqui.',
+    boaNoite: 'Boa noite! Um pouco hoje já conta.',
+    primeirosPassos: 'Primeiros passos',
+    passoMaterias: 'Cadastre suas matérias',
+    passoConteudos: 'Adicione os conteúdos',
+    passoRotina: 'Monte sua rotina',
+    feito: '✓ feito',
+    ir: 'Ir',
+    pular: 'Pular',
   },
   en: {
     titulo: 'Study Tracker',
@@ -194,8 +204,8 @@ const TEXTOS = {
     fimDaPausa: 'Break is over. Start the next focus when you are ready',
     pularPausa: 'Skip break',
     nadaAinda: 'Nothing here yet',
-    semMaterias: 'Add your first subject in the field above. 📚',
-    semEstudo: 'Start a timer in the Focus tab and your chart shows up here. ⏱️',
+    semMaterias: 'Add your first subject in the field above.',
+    semEstudo: 'Start a timer in the Focus tab and your chart shows up here.',
     ativarEscuro: 'Switch to dark mode',
     ativarClaro: 'Switch to light mode',
     versaoNova: 'A new version of the app is available.',
@@ -241,6 +251,16 @@ const TEXTOS = {
     comecar: 'Start',
     dispensar: 'Not now',
     semRotinaHoje: 'Build your week in the Routine tab to know what to study today.',
+    bomDia: 'Good morning! One step at a time.',
+    boaTarde: 'Good afternoon! Good to see you here.',
+    boaNoite: 'Good evening! A little today still counts.',
+    primeirosPassos: 'First steps',
+    passoMaterias: 'Add your subjects',
+    passoConteudos: 'Add the topics',
+    passoRotina: 'Build your routine',
+    feito: '✓ done',
+    ir: 'Go',
+    pular: 'Skip',
   },
 };
 
@@ -251,6 +271,7 @@ const TEXTOS = {
 //   rotina:   lista de { id, diaSemana (0 = segunda ... 6 = domingo), materia, minutos }
 //   idioma:   "pt-BR" ou "en"
 //   dispensados: { data, chaves } - lembretes que você adiou hoje
+//   guiaDispensado: true se você pulou os primeiros passos
 //   meta:     horas de estudo desejadas por semana
 //   tarefas:  lista de { id, tipo: "tarefa" ou "prova", titulo, materia, prazo: "AAAA-MM-DD" ou "", concluida }
 //   tema:     "claro", "escuro" ou "" (segue o aparelho)
@@ -262,7 +283,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "" };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false };
 }
 
 function carregarDados() {
@@ -325,10 +346,9 @@ function aplicarTema() {
   const escuro = temaAtual() === "escuro";
   document.documentElement.dataset.tema = temaAtual();
 
-  // O ícone mostra para qual modo o botão vai mudar
+  // O CSS mostra a lua no modo claro e o sol no modo escuro
   const botao = pegarElemento("btn-tema");
   const descricao = traduzir(escuro ? "ativarClaro" : "ativarEscuro");
-  botao.textContent = escuro ? "☀️" : "🌙";
   botao.title = descricao;
   botao.setAttribute("aria-label", descricao);
 }
@@ -385,6 +405,8 @@ function adicionarSessao(materia, data, segundos) {
 function atualizarTela() {
   traduzirPagina();
   aplicarTema();
+  atualizarSaudacao();
+  atualizarPrimeirosPassos();
   atualizarLembretes();
   atualizarRotinaDeHoje();
   atualizarResumoEMeta();
@@ -539,7 +561,7 @@ function formatarDataParaTela(data) {
 function descreverTarefa(tarefa) {
   const partes = [tarefa.titulo];
   // Itens antigos não têm "tipo" e são tratados como tarefa
-  if (tarefa.tipo === "prova") partes.unshift(`📝 ${traduzir("prova")}`);
+  if (tarefa.tipo === "prova") partes.unshift(traduzir("prova"));
   if (tarefa.materia) partes.push(tarefa.materia);
   if (tarefa.prazo) {
     const atrasada = !tarefa.concluida && tarefa.prazo < formatarDataLocal();
@@ -911,6 +933,43 @@ function criarCaixasDeDias() {
   });
   pegarElemento("dias-sugestao").append(...caixas.map((item) => item.rotulo));
   return caixas;
+}
+
+/* ---------- Saudação e primeiros passos ---------- */
+
+function atualizarSaudacao() {
+  const hora = new Date().getHours();
+  let chave = "boaNoite";
+  if (hora >= 5 && hora < 12) chave = "bomDia";
+  else if (hora >= 12 && hora < 18) chave = "boaTarde";
+  pegarElemento("saudacao").textContent = traduzir(chave);
+}
+
+// Guia para quem está começando. Some quando os três passos estão feitos
+function atualizarPrimeirosPassos() {
+  const passos = [
+    { texto: "passoMaterias", feito: estado.materias.length > 0, aba: "materias" },
+    { texto: "passoConteudos", feito: estado.conteudos.length > 0, aba: "materias" },
+    { texto: "passoRotina", feito: estado.rotina.length > 0, aba: "rotina" },
+  ];
+  pegarElemento("primeiros-passos").hidden = estado.guiaDispensado || passos.every((passo) => passo.feito);
+
+  const itens = passos.map((passo, indice) => {
+    const item = document.createElement("li");
+    item.append(criarElemento("span", `${indice + 1}. ${traduzir(passo.texto)}`));
+
+    if (passo.feito) {
+      item.append(criarElemento("small", traduzir("feito")));
+    } else {
+      const botao = criarElemento("button", traduzir("ir"));
+      botao.type = "button";
+      botao.className = "principal";
+      botao.onclick = () => (window.location.hash = passo.aba);
+      item.append(botao);
+    }
+    return item;
+  });
+  pegarElemento("passos").replaceChildren(...itens);
 }
 
 /* ---------- Lembretes e rotina de hoje ---------- */
@@ -1361,6 +1420,11 @@ pegarElemento("btn-usar-sugestao").onclick = () => {
 pegarElemento("btn-cancelar-sugestao").onclick = () => {
   sugestao = null;
   atualizarPrevia();
+};
+
+pegarElemento("btn-pular-passos").onclick = () => {
+  estado.guiaDispensado = true;
+  salvarDados();
 };
 
 window.addEventListener("hashchange", mostrarAba);

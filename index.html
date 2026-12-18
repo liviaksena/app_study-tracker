@@ -7,10 +7,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <button id="btn-tema" type="button">🌙</button>
+  <button id="btn-tema" type="button">
+    <svg class="icone lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>
+    <svg class="icone sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+  </button>
 
   <details id="menu-idioma">
-    <summary aria-label="Idioma" data-rotulo="idioma">🌐</summary>
+    <summary aria-label="Idioma" data-rotulo="idioma"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></summary>
     <div>
       <button type="button" data-idioma="pt-BR" lang="pt-BR">Português (BR)</button>
       <button type="button" data-idioma="en" lang="en">English</button>
@@ -18,17 +21,27 @@
   </details>
 
   <main>
-    <h1 data-texto="titulo">Controle de Estudos</h1>
+    <header>
+      <div class="marca"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 7 4 3 5v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zm0 0v14"/></svg></div>
+      <h1 data-texto="titulo">Controle de Estudos</h1>
+      <p id="saudacao"></p>
+    </header>
 
     <nav aria-label="Abas" data-rotulo="abas">
-      <a href="#geral" data-aba="geral" data-texto="visaoGeral">Visão geral</a>
-      <a href="#foco" data-aba="foco" data-texto="foco">Foco</a>
-      <a href="#rotina" data-aba="rotina" data-texto="rotina">Rotina</a>
-      <a href="#materias" data-aba="materias" data-texto="materias">Matérias</a>
-      <a href="#tarefas" data-aba="tarefas" data-texto="tarefasEProvas">Tarefas e provas</a>
+      <a href="#geral" data-aba="geral"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span data-texto="visaoGeral">Visão geral</span></a>
+      <a href="#foco" data-aba="foco"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span data-texto="foco">Foco</span></a>
+      <a href="#rotina" data-aba="rotina"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-texto="rotina">Rotina</span></a>
+      <a href="#materias" data-aba="materias"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 1h12v-3"/></svg><span data-texto="materias">Matérias</span></a>
+      <a href="#tarefas" data-aba="tarefas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/></svg><span data-texto="tarefasEProvas">Tarefas e provas</span></a>
     </nav>
 
     <div class="aba" id="aba-geral">
+      <section id="primeiros-passos" hidden>
+        <h2 data-texto="primeirosPassos">Primeiros passos</h2>
+        <ol id="passos"></ol>
+        <button id="btn-pular-passos" type="button" class="discreto" data-texto="pular">Pular</button>
+      </section>
+
       <section id="cartao-lembretes" hidden>
         <h2 data-texto="lembretes">Lembretes</h2>
         <ul id="lembretes"></ul>
