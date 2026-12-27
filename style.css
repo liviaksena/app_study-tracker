@@ -665,3 +665,5 @@ li.materia li.nota span { flex: none; font-size: var(--texto-p); }
 li.materia li.nota progress { flex: none; width: 100%; }
 li.materia li.nota input { width: 100%; }
 li.materia li.nota small { font-size: 0.7rem; }
+
+.botoes-backup { display: flex; flex-wrap: wrap; gap: var(--espaco-p); }

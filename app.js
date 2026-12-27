@@ -166,6 +166,16 @@ const TEXTOS = {
     paleta_rosa: 'Rosa',
     paleta_pessego: 'Pêssego',
     fonteDoApp: 'Fonte',
+    backup: 'Backup dos dados',
+    dicaBackup: 'Seus dados ficam só neste navegador. Baixe uma cópia de vez em quando e guarde em um lugar seguro.',
+    baixarBackup: 'Baixar backup',
+    restaurarBackup: 'Restaurar de um arquivo',
+    nuncaFezBackup: 'Você ainda não fez nenhum backup.',
+    backupHoje: 'Último backup: hoje.',
+    ultimoBackupEm: 'Último backup: {data}.',
+    confirmarRestaurar: 'Restaurar este backup? Os dados que estão neste navegador serão substituídos pelos do arquivo.',
+    backupInvalido: 'Esse arquivo não é um backup do app. Nada foi alterado.',
+    backupRestaurado: 'Backup restaurado.',
     dicaFonte: 'Escolha o tipo de letra do app.',
     fonte_codigo: 'Código',
     fonte_terminal: 'Terminal',
@@ -346,6 +356,16 @@ const TEXTOS = {
     paleta_rosa: 'Pink',
     paleta_pessego: 'Peach',
     fonteDoApp: 'Font',
+    backup: 'Data backup',
+    dicaBackup: 'Your data stays only in this browser. Download a copy now and then and keep it somewhere safe.',
+    baixarBackup: 'Download backup',
+    restaurarBackup: 'Restore from a file',
+    nuncaFezBackup: 'You have not made a backup yet.',
+    backupHoje: 'Last backup: today.',
+    ultimoBackupEm: 'Last backup: {data}.',
+    confirmarRestaurar: 'Restore this backup? The data in this browser will be replaced by the file.',
+    backupInvalido: 'This file is not a backup from the app. Nothing was changed.',
+    backupRestaurado: 'Backup restored.',
     dicaFonte: 'Pick the app typeface.',
     fonte_codigo: 'Code',
     fonte_terminal: 'Terminal',
@@ -552,6 +572,7 @@ function atualizarTela() {
   atualizarRotina();
   atualizarCalendario();
   atualizarNotas();
+  atualizarAvisoDeBackup();
   caixasDeDias.forEach(({ rotulo }, dia) => (rotulo.children[1].textContent = nomeDoDia(dia)));
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
@@ -1794,6 +1815,60 @@ function removerExemplo() {
   delete estado.materiasDeExemplo;
 }
 
+/* ---------- Backup ---------- */
+
+function atualizarAvisoDeBackup() {
+  const data = estado.ultimoBackup;
+  let texto = traduzir("nuncaFezBackup");
+  if (data === formatarDataLocal()) texto = traduzir("backupHoje");
+  else if (data) texto = traduzir("ultimoBackupEm", { data: formatarDataParaTela(data) });
+  pegarElemento("ultimo-backup").textContent = texto;
+}
+
+function baixarBackup() {
+  estado.ultimoBackup = formatarDataLocal();
+  salvarDados();
+  const arquivo = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(arquivo);
+  link.download = `estudos-${estado.ultimoBackup}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+// Devolve os dados do arquivo, ou null se ele não tiver o formato do app
+function lerBackup(texto) {
+  const ehObjeto = (valor) => Boolean(valor) && typeof valor === "object" && !Array.isArray(valor);
+  try {
+    const lido = JSON.parse(texto);
+    if (!ehObjeto(lido) || !Array.isArray(lido.materias) || !Array.isArray(lido.sessoes)) return null;
+
+    const dados = { ...criarDadosIniciais(), ...lido, timer: null }; // um cronômetro antigo não volta a contar
+    const listas = ["sessoes", "conteudos", "rotina", "tarefas"];
+    const valido =
+      dados.materias.every((materia) => typeof materia === "string") &&
+      listas.every((nome) => Array.isArray(dados[nome]) && dados[nome].every(ehObjeto)) &&
+      [dados.duracoes, dados.notas, dados.dispensados].every(ehObjeto) &&
+      Array.isArray(dados.dispensados.chaves);
+    return valido ? dados : null;
+  } catch {
+    return null;
+  }
+}
+
+function restaurarBackup(texto) {
+  const dados = lerBackup(texto);
+  if (!dados) return alert(traduzir("backupInvalido"));
+  if (!confirm(traduzir("confirmarRestaurar"))) return;
+
+  estado = dados;
+  sugestao = null;
+  materiaEmEdicao = "";
+  pausaTerminou = false;
+  salvarDados();
+  alert(traduzir("backupRestaurado"));
+}
+
 /* ---------- Abas ---------- */
 
 // A aba aberta fica no fim do endereço (ex.: index.html#tarefas),
@@ -2018,6 +2093,15 @@ for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
     salvarDados();
   };
 }
+
+pegarElemento("btn-baixar-backup").onclick = baixarBackup;
+pegarElemento("btn-restaurar-backup").onclick = () => pegarElemento("arquivo-backup").click();
+pegarElemento("arquivo-backup").onchange = async (evento) => {
+  const arquivo = evento.target.files[0];
+  if (!arquivo) return;
+  restaurarBackup(await arquivo.text());
+  evento.target.value = ""; // permite escolher o mesmo arquivo de novo
+};
 
 pegarElemento("meta").onchange = (evento) => {
   const horas = Number(evento.target.value);

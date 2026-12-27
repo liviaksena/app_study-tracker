@@ -224,6 +224,16 @@
           <button type="button" data-escolha-fonte="legivel" data-texto="fonte_legivel">Leitura fácil</button>
         </div>
       </section>
+      <section>
+        <h2 data-texto="backup">Backup dos dados</h2>
+        <p data-texto="dicaBackup">Seus dados ficam só neste navegador. Baixe uma cópia de vez em quando e guarde em um lugar seguro.</p>
+        <p id="ultimo-backup"></p>
+        <div class="botoes-backup">
+          <button id="btn-baixar-backup" type="button" data-texto="baixarBackup">Baixar backup</button>
+          <button id="btn-restaurar-backup" type="button" data-texto="restaurarBackup">Restaurar de um arquivo</button>
+        </div>
+        <input id="arquivo-backup" type="file" accept=".json,application/json" hidden>
+      </section>
     </div>
   </main>
   <div id="aviso-versao" role="status" hidden>
