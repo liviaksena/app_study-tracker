@@ -98,7 +98,8 @@
     </div>
 
     <div class="aba" id="aba-rotina" hidden>
-      <section>
+      <div class="coluna">
+      <section class="r-calendario">
         <h2 data-texto="calendario">Calendário</h2>
         <div class="mes">
           <button id="mes-anterior" type="button">‹</button>
@@ -116,12 +117,7 @@
         <ul id="itens-do-dia"></ul>
       </section>
 
-      <section>
-        <h2 data-texto="minhaSemana">Minha semana</h2>
-        <ul id="semana"></ul>
-      </section>
-
-      <section>
+      <section class="r-novo">
         <h2 data-texto="novoBloco">Novo bloco</h2>
         <form id="form-bloco">
           <select id="dia-bloco" aria-label="Dia" data-rotulo="dia"></select>
@@ -130,8 +126,15 @@
           <button data-texto="adicionar">Adicionar</button>
         </form>
       </section>
+      </div>
 
-      <section>
+      <div class="coluna">
+      <section class="r-semana">
+        <h2 data-texto="minhaSemana">Minha semana</h2>
+        <ul id="semana"></ul>
+      </section>
+
+      <section class="r-sugerir">
         <h2 data-texto="sugerirTitulo">Sugerir uma semana</h2>
         <form id="form-sugestao">
           <fieldset id="dias-sugestao">
@@ -150,6 +153,7 @@
           <button id="btn-cancelar-sugestao" type="button" data-texto="cancelar">Cancelar</button>
         </div>
       </section>
+      </div>
     </div>
 
     <div class="aba" id="aba-tarefas" hidden>

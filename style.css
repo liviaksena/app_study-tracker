@@ -553,18 +553,16 @@ li.vazio strong { color: var(--texto); }
 }
 
 /* ---------- Rotina em duas colunas, em telas bem largas ---------- */
+/* Em uma coluna só, a ordem é: calendário, semana, novo bloco e sugestão */
+#aba-rotina:not([hidden]) { display: flex; flex-direction: column; }
+#aba-rotina .coluna { display: contents; }
+.r-semana { order: 1; }
+.r-novo { order: 2; }
+.r-sugerir { order: 3; }
 @media (min-width: 64rem) {
   main:has(#aba-rotina:not([hidden])) { max-width: 68rem; }
-  #aba-rotina:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto 1fr; /* a sobra de altura fica na última linha */
-    align-items: start;
-    column-gap: var(--espaco-m);
-  }
-  #aba-rotina > section { grid-column: 1; }
-  /* "Minha semana" ocupa a coluna da direita inteira */
-  #aba-rotina > section:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; }
+  #aba-rotina:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: var(--espaco-m); }
+  #aba-rotina .coluna { display: block; min-width: 0; }
 }
 
 /* ---------- Visual de Engenharia de Computação ---------- */
