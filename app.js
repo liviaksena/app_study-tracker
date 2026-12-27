@@ -219,6 +219,19 @@ const TEXTOS = {
     tour7Texto: 'Não precisa fazer tudo de uma vez: um pouco por dia já muda o semestre. Que seus estudos sejam leves e suas conquistas, muitas. Boa sorte!',
     pularTutorial: 'Pular',
     tourVideoTitulo: 'Veja na prática',
+    tourIATitulo: 'Importe com ajuda da IA',
+    tourIATexto: 'Veja como o plano de ensino vira matérias no app.',
+    videoCopiar: '1. Copie as instruções…',
+    videoPedir: '2. Envie ao assistente junto com o plano de ensino…',
+    videoImportar: '3. Salve o CSV e importe…',
+    videoPronto: '4. Confira: está tudo no app.',
+    miniAssistente: 'Assistente de IA',
+    miniPedido: 'Sua mensagem',
+    miniEnviar: 'Enviar',
+    miniPedidoTexto: 'Gere o CSV deste plano',
+    miniCopiadas: '✓ Instruções copiadas',
+    miniResumo: '2 matérias, 3 conteúdos e 1 prova',
+    miniConfirmar: 'Confirmar',
     tourVideoTexto: 'Assista a uma semana de estudos sendo montada.',
     videoMateria: 'Cadastrando as matérias…',
     videoMeta: 'Definindo a meta da semana…',
@@ -479,6 +492,19 @@ const TEXTOS = {
     tour7Texto: 'No need to do it all at once: a little each day changes the whole term. May your studies feel light and your wins be many. Good luck!',
     pularTutorial: 'Skip',
     tourVideoTitulo: 'See it in action',
+    tourIATitulo: 'Import with help from AI',
+    tourIATexto: 'See how a syllabus turns into subjects in the app.',
+    videoCopiar: '1. Copy the instructions…',
+    videoPedir: '2. Send them to the assistant with your syllabus…',
+    videoImportar: '3. Save the CSV and import it…',
+    videoPronto: '4. Check: it is all in the app.',
+    miniAssistente: 'AI assistant',
+    miniPedido: 'Your message',
+    miniEnviar: 'Send',
+    miniPedidoTexto: 'Make the CSV for this syllabus',
+    miniCopiadas: '✓ Instructions copied',
+    miniResumo: '2 subjects, 3 topics and 1 exam',
+    miniConfirmar: 'Confirm',
     tourVideoTexto: 'Watch a study week being set up.',
     videoMateria: 'Adding the subjects…',
     videoMeta: 'Setting the weekly goal…',
@@ -1974,7 +2000,7 @@ function removerExemplo() {
 // Cada passo tem sua aba e seus textos; o primeiro é a boas-vindas e o último, a despedida
 const PASSOS_DO_TUTORIAL = [
   ["geral", "tour0"], ["geral", "tour1"], ["foco", "tour2"], ["rotina", "tour3"],
-  ["materias", "tour4"], ["tarefas", "tour5"], ["config", "tour6"], ["materias", "tourVideo"], ["geral", "tour7"],
+  ["materias", "tour4"], ["tarefas", "tour5"], ["config", "tour6"], ["materias", "tourVideo"], ["materias", "tourIA"], ["geral", "tour7"],
 ];
 
 // Uma cópia vazia do app, mantendo a aparência que você escolheu
@@ -2002,7 +2028,7 @@ function mostrarPasso(passo) {
   pararVideo();
   passoDoTutorial = passo;
   const [aba, chave] = PASSOS_DO_TUTORIAL[passo];
-  const ehVideo = chave === "tourVideo";
+  const ehVideo = chave in VIDEOS;
   prepararDemonstracao();
   pegarElemento("tutorial").classList.toggle("modo-video", ehVideo);
   pegarElemento("player").hidden = !ehVideo;
@@ -2056,6 +2082,29 @@ function criarCenas() {
   ];
 }
 
+// Segundo vídeo: do plano de ensino ao app, com a ajuda de uma IA
+function criarCenasDaIA() {
+  const materias = traduzir("materias");
+  const [calculo, algoritmos] = [traduzir("exemploMateria1"), traduzir("exemploMateria2")];
+  return [
+    { aba: "materias", legenda: "videoCopiar", botao: traduzir("copiarPrompt"), clique: [traduzir("miniCopiadas")] },
+    { ia: true, legenda: "videoPedir", campo: `📎 plano-de-ensino.pdf · ${traduzir("miniPedido")}`, botao: traduzir("miniEnviar"),
+      entradas: [[traduzir("miniPedidoTexto"), [
+        "materia;duracao;bimestre;conteudo;data_prova",
+        `${calculo};anual;1;${traduzir("exemploConteudo1")};15/04/2027`,
+        `${calculo};anual;1;${traduzir("exemploConteudo2")};15/04/2027`,
+        `${algoritmos};1º semestre;1;${traduzir("exemploConteudo3")};`,
+      ]]] },
+    { aba: "materias", legenda: "videoImportar", botao: traduzir("importarArquivo"),
+      clique: ["📄 disciplinas.csv", traduzir("miniResumo")], depois: traduzir("miniConfirmar") },
+    { aba: "materias", legenda: "videoPronto", titulo: materias,
+      clique: [`${calculo} · ${traduzir("anual")}`, `${algoritmos} · ${traduzir("semestre1")}`, `${traduzir("prova")}: ${calculo} · 15/04/2027`] },
+  ];
+}
+
+// Quais passos do tutorial são vídeos, e as cenas de cada um
+const VIDEOS = { tourVideo: criarCenas, tourIA: criarCenasDaIA };
+
 function criarBloco(classe, texto = "") {
   const bloco = criarElemento("div", texto);
   bloco.className = classe;
@@ -2069,7 +2118,7 @@ function desenharCena(cena) {
   menu.append(...Object.entries(nomes).map(([aba, texto]) => criarBloco(aba === cena.aba ? "atual" : "", traduzir(texto))));
 
   const palco = criarBloco("mini-palco");
-  palco.append(criarBloco("mini-titulo", traduzir(nomes[cena.aba])));
+  palco.append(criarBloco("mini-titulo", traduzir(cena.ia ? "miniAssistente" : nomes[cena.aba])));
 
   const partes = { campo: null, botao: null, lista: criarBloco("mini-lista"), relogio: null };
   if (cena.campo) {
@@ -2095,7 +2144,7 @@ function desenharCena(cena) {
   palco.append(partes.lista);
 
   const cursor = pegarElemento("tour-cursor");
-  pegarElemento("tela-video").replaceChildren(menu, palco, cursor);
+  pegarElemento("tela-video").replaceChildren(...(cena.ia ? [palco, cursor] : [menu, palco, cursor])); // a IA não faz parte do app
   return partes;
 }
 
@@ -2117,7 +2166,7 @@ async function clicar(botao, rodada) {
 
 async function rodarVideo() {
   const rodada = rodadaDoVideo;
-  const cenas = criarCenas();
+  const cenas = VIDEOS[PASSOS_DO_TUTORIAL[passoDoTutorial][1]]();
   const andamento = pegarElemento("andamento-video");
   andamento.max = cenas.length;
   andamento.value = 0;
@@ -2138,6 +2187,17 @@ async function rodarVideo() {
         await clicar(partes.botao, rodada);
         partes.campo.textContent = "";
         partes.lista.append(...[resultado].flat().map((linha) => criarBloco("mini-item", linha)));
+      }
+      if (cena.clique) {
+        if (partes.botao) await clicar(partes.botao, rodada);
+        for (const linha of cena.clique) {
+          partes.lista.append(criarBloco("mini-item", linha));
+          await esperar(600, rodada);
+        }
+        if (cena.depois) {
+          partes.botao.textContent = cena.depois;
+          await clicar(partes.botao, rodada);
+        }
       }
       if (cena.relogio) {
         await clicar(partes.botao, rodada);
