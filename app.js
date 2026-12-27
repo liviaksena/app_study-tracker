@@ -13,6 +13,8 @@ let sugestao = null; // rotina sugerida, esperando você confirmar
 let materiaEmEdicao = ""; // matéria cujo nome está sendo editado
 let nomeDigitado = ""; // guarda o que foi digitado caso a tela seja redesenhada
 let materiaParaFocar = ""; // para continuar digitando depois de adicionar um conteúdo
+const bimestresAbertos = new Map(); // grupos que você abriu ou fechou nesta visita
+const bimestreDoFormulario = new Map(); // último bimestre escolhido em cada matéria
 let audio = null; // usado para o aviso sonoro
 
 // Atalho para buscar um elemento do HTML pelo id
@@ -144,6 +146,12 @@ const TEXTOS = {
     editar: 'Editar',
     salvar: 'Salvar',
     nomeDaMateria: 'Nome da matéria',
+    bimestre: 'Bimestre',
+    bimestreAtual: 'Bimestre atual',
+    nomeBimestre: '{n}º bimestre',
+    semBimestre: 'Sem bimestre',
+    progressoBimestre: '{bimestre}: {feitos} de {total}',
+    progressoAno: 'Ano: {feitos} de {total}',
   },
   en: {
     titulo: 'Study Tracker',
@@ -269,13 +277,20 @@ const TEXTOS = {
     editar: 'Edit',
     salvar: 'Save',
     nomeDaMateria: 'Subject name',
+    bimestre: 'Term',
+    bimestreAtual: 'Current term',
+    nomeBimestre: 'Term {n}',
+    semBimestre: 'No term',
+    progressoBimestre: '{bimestre}: {feitos} of {total}',
+    progressoAno: 'Year: {feitos} of {total}',
   },
 };
 
 // "estado" guarda todos os dados do app:
 //   materias: lista de nomes, ex.: ["Matemática", "Inglês"]
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
-//   conteudos: lista de { id, materia, titulo, estudado }
+//   conteudos: lista de { id, materia, titulo, estudado, bimestre (1 a 4, ou ausente) }
+//   bimestreAtual: de 1 a 4
 //   rotina:   lista de { id, diaSemana (0 = segunda ... 6 = domingo), materia, minutos }
 //   idioma:   "pt-BR" ou "en"
 //   dispensados: { data, chaves } - lembretes que você adiou hoje
@@ -291,7 +306,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, bimestreAtual: 1 };
 }
 
 function carregarDados() {
@@ -625,6 +640,9 @@ function atualizarPrazos() {
 
 function atualizarListaDeMaterias() {
   let campoParaFocar = null;
+  const caixaDoAtual = pegarElemento("bimestre-atual");
+  caixaDoAtual.replaceChildren(...opcoesDeBimestre());
+  caixaDoAtual.value = estado.bimestreAtual;
 
   const itens = estado.materias.map((nomeDaMateria) => {
     const sessoesDaMateria = estado.sessoes.filter((sessao) => sessao.materia === nomeDaMateria);
@@ -653,15 +671,7 @@ function atualizarListaDeMaterias() {
     item.className = "materia";
     item.append(cabecalho);
 
-    if (conteudos.length) {
-      const feitos = conteudos.filter((conteudo) => conteudo.estudado).length;
-      const barra = document.createElement("progress");
-      barra.max = conteudos.length;
-      barra.value = feitos;
-      barra.setAttribute("aria-label", nomeDaMateria);
-      const resumo = traduzir("progressoConteudos", { feitos, total: conteudos.length });
-      item.append(barra, criarElemento("small", resumo));
-    }
+    if (conteudos.length) item.append(...criarProgressoDaMateria(nomeDaMateria, conteudos));
 
     // <details> abre e fecha sozinho; só guardamos quais estão abertos
     const detalhes = document.createElement("details");
@@ -672,8 +682,8 @@ function atualizarListaDeMaterias() {
     };
 
     const lista = document.createElement("ul");
-    const linhas = conteudos.map(criarLinhaDeConteudo);
-    lista.append(...(linhas.length ? linhas : [criarAvisoDeVazio(traduzir("dicaConteudos"), "semConteudos")]));
+    const grupos = criarGruposDeBimestre(nomeDaMateria, conteudos);
+    lista.append(...(conteudos.length ? grupos : [criarAvisoDeVazio(traduzir("dicaConteudos"), "semConteudos")]));
 
     const { formulario, campo } = criarFormularioDeConteudo(nomeDaMateria);
     if (materiaParaFocar === nomeDaMateria) campoParaFocar = campo;
@@ -744,6 +754,62 @@ function renomearMateria(antigo, novo) {
 
 /* ---------- Conteúdos de cada matéria ---------- */
 
+const BIMESTRES = [1, 2, 3, 4];
+
+// Conteúdos antigos não têm bimestre, por isso o 0 significa "sem bimestre"
+function nomeDoBimestre(numero) {
+  return numero ? traduzir("nomeBimestre", { n: numero }) : traduzir("semBimestre");
+}
+
+function opcoesDeBimestre() {
+  return BIMESTRES.map((numero) => new Option(nomeDoBimestre(numero), numero));
+}
+
+function contarFeitos(conteudos) {
+  return { feitos: conteudos.filter((conteudo) => conteudo.estudado).length, total: conteudos.length };
+}
+
+// A barra mostra o bimestre atual; se ele estiver vazio, mostra o ano
+function criarProgressoDaMateria(materia, conteudos) {
+  const doAtual = conteudos.filter((conteudo) => conteudo.bimestre === estado.bimestreAtual);
+  const { feitos, total } = contarFeitos(doAtual.length ? doAtual : conteudos);
+
+  const barra = document.createElement("progress");
+  barra.max = total;
+  barra.value = feitos;
+  barra.setAttribute("aria-label", materia);
+
+  let resumo = traduzir("progressoAno", contarFeitos(conteudos));
+  if (doAtual.length) {
+    const bimestre = nomeDoBimestre(estado.bimestreAtual);
+    resumo = `${traduzir("progressoBimestre", { bimestre, ...contarFeitos(doAtual) })} · ${resumo}`;
+  }
+  return [barra, criarElemento("small", resumo)];
+}
+
+// Um grupo que abre e fecha para cada bimestre com conteúdos. O atual começa aberto
+function criarGruposDeBimestre(materia, conteudos) {
+  return [...BIMESTRES, 0].flatMap((numero) => {
+    const doGrupo = conteudos.filter((conteudo) => (conteudo.bimestre ?? 0) === numero);
+    if (!doGrupo.length) return [];
+
+    const chave = `${numero}:${materia}`;
+    const detalhes = document.createElement("details");
+    detalhes.open = bimestresAbertos.get(chave) ?? (numero === estado.bimestreAtual || numero === 0);
+    detalhes.ontoggle = () => bimestresAbertos.set(chave, detalhes.open);
+
+    const { feitos, total } = contarFeitos(doGrupo);
+    const lista = document.createElement("ul");
+    lista.append(...doGrupo.map(criarLinhaDeConteudo));
+    detalhes.append(criarElemento("summary", `${nomeDoBimestre(numero)} · ${feitos}/${total}`), lista);
+
+    const item = document.createElement("li");
+    item.className = "grupo-bimestre";
+    item.append(detalhes);
+    return [item];
+  });
+}
+
 function criarLinhaDeConteudo(conteudo) {
   const caixa = document.createElement("input");
   caixa.type = "checkbox";
@@ -756,9 +822,21 @@ function criarLinhaDeConteudo(conteudo) {
   const rotulo = document.createElement("label");
   rotulo.append(caixa, criarElemento("span", conteudo.titulo));
 
+  // Permite mudar de bimestre, e dar um aos conteúdos antigos
+  const bimestre = document.createElement("select");
+  bimestre.setAttribute("aria-label", traduzir("bimestre"));
+  bimestre.append(...(conteudo.bimestre ? [] : [new Option(nomeDoBimestre(0), "")]), ...opcoesDeBimestre());
+  bimestre.value = conteudo.bimestre ?? "";
+  bimestre.onchange = () => {
+    conteudo.bimestre = Number(bimestre.value);
+    delete conteudo.exemplo; // depois de editado, passa a ser seu
+    bimestresAbertos.set(`${conteudo.bimestre}:${conteudo.materia}`, true);
+    salvarDados();
+  };
+
   const linha = document.createElement("li");
-  linha.className = conteudo.estudado ? "concluida" : "";
-  linha.append(rotulo, criarBotaoRemover(() => removerConteudo(conteudo)));
+  linha.className = conteudo.estudado ? "conteudo concluida" : "conteudo";
+  linha.append(rotulo, bimestre, criarBotaoRemover(() => removerConteudo(conteudo)));
   return linha;
 }
 
@@ -769,23 +847,33 @@ function criarFormularioDeConteudo(materia) {
   campo.maxLength = 80;
   campo.required = true;
 
+  const bimestre = document.createElement("select");
+  bimestre.setAttribute("aria-label", traduzir("bimestre"));
+  bimestre.append(...opcoesDeBimestre());
+  bimestre.value = bimestreDoFormulario.get(materia) ?? estado.bimestreAtual;
+  bimestre.onchange = () => bimestreDoFormulario.set(materia, Number(bimestre.value));
+
   const formulario = document.createElement("form");
-  formulario.append(campo, criarElemento("button", traduzir("adicionar")));
+  formulario.append(campo, bimestre, criarElemento("button", traduzir("adicionar")));
   formulario.onsubmit = (evento) => {
     evento.preventDefault();
-    adicionarConteudo(materia, campo.value.trim());
+    adicionarConteudo(materia, campo.value.trim(), Number(bimestre.value));
   };
   return { formulario, campo };
 }
 
-function adicionarConteudo(materia, titulo) {
+function adicionarConteudo(materia, titulo, bimestre) {
   if (!titulo) return;
   const jaExiste = estado.conteudos.some(
-    (conteudo) => conteudo.materia === materia && conteudo.titulo.toLowerCase() === titulo.toLowerCase()
+    (conteudo) =>
+      conteudo.materia === materia &&
+      conteudo.bimestre === bimestre &&
+      conteudo.titulo.toLowerCase() === titulo.toLowerCase()
   );
   if (jaExiste) return alert(traduzir("conteudoExiste"));
 
-  estado.conteudos.push({ id: Date.now(), materia, titulo, estudado: false });
+  estado.conteudos.push({ id: Date.now(), materia, titulo, estudado: false, bimestre });
+  bimestresAbertos.set(`${bimestre}:${materia}`, true);
   materiaParaFocar = materia;
   salvarDados();
 }
@@ -939,13 +1027,16 @@ function atualizarRotina() {
 
 /* ---------- Sugestão de rotina ---------- */
 
-// Divide o tempo em até 3 blocos por dia. Matérias com mais conteúdos pendentes aparecem mais
+// Divide o tempo em até 3 blocos por dia. Matérias com mais conteúdos pendentes no bimestre atual
+// (ou ainda sem bimestre) aparecem mais
 function montarSugestao(dias, minutosPorDia) {
   const blocosPorDia = Math.min(3, Math.max(1, Math.floor(minutosPorDia / 30)));
   const materias = estado.materias
     .map((nome) => ({
       nome,
-      peso: 1 + estado.conteudos.filter((c) => c.materia === nome && !c.estudado).length,
+      peso: 1 + estado.conteudos.filter(
+        (c) => c.materia === nome && !c.estudado && (c.bimestre ?? estado.bimestreAtual) === estado.bimestreAtual
+      ).length,
       vezes: 0,
     }))
     .sort((a, b) => b.peso - a.peso);
@@ -1225,6 +1316,7 @@ function carregarConteudosDeExemplo(materias) {
       materia: materias[posicao],
       titulo: traduzir(`exemploConteudo${indice + 1}`),
       estudado,
+      bimestre: estado.bimestreAtual,
       exemplo: true,
     });
   });
@@ -1435,6 +1527,13 @@ function exigirDataDaProva() {
   pegarElemento("prazo-tarefa").required = pegarElemento("tipo-tarefa").value === "prova";
 }
 pegarElemento("tipo-tarefa").onchange = exigirDataDaProva;
+
+pegarElemento("bimestre-atual").onchange = (evento) => {
+  estado.bimestreAtual = Number(evento.target.value);
+  bimestresAbertos.clear(); // o novo bimestre atual aparece aberto
+  bimestreDoFormulario.clear();
+  salvarDados();
+};
 
 pegarElemento("meta").onchange = (evento) => {
   const horas = Number(evento.target.value);

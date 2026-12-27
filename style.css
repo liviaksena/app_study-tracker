@@ -360,6 +360,13 @@ li.materia form { margin-top: 0.75rem; }
 li.materia form button { padding: 0.7rem 1rem; font-size: 1rem; background: var(--lavanda); }
 li.materia form button:hover { background: var(--lavanda-escura); }
 
+/* ---------- Bimestres ---------- */
+.linha-bimestre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-p); margin-top: var(--espaco-m); }
+li.materia li.grupo-bimestre { display: block; padding: 0; background: none; }
+li.conteudo { flex-wrap: wrap; }
+li.conteudo label { flex: 1 1 10rem; }
+li.conteudo select { padding: 0.35rem 0.5rem; font-size: var(--texto-p); }
+
 /* ---------- Rotina ---------- */
 li.dia { flex-direction: column; align-items: stretch; gap: 0.25rem; }
 li.dia.hoje { border: 2px solid var(--lavanda); }
