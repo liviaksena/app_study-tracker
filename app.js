@@ -96,6 +96,12 @@ const TEXTOS = {
     semMaterias: 'Cadastre sua primeira matéria no campo acima.',
     semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui.',
     versaoNova: 'Há uma versão nova do app.',
+    novidadesTitulo: 'Novidades',
+    novidadeFundo: 'Escolha o fundo do app em Configurações.',
+    novidadeOpcoes: 'Edição, tema e idioma agora ficam nos três pontinhos.',
+    novidadeImportar: 'Em Matérias, importe um arquivo ou use uma IA para montá-lo.',
+    novidadeExame: 'Provas e notas avisa se você ainda tem direito ao exame.',
+    cliqueFechar: 'Clique para fechar',
     atualizar: 'Atualizar',
     conteudos: 'Conteúdos',
     progressoConteudos: '{feitos} de {total} conteúdos',
@@ -382,6 +388,12 @@ const TEXTOS = {
     semMaterias: 'Add your first subject in the field above.',
     semEstudo: 'Start a timer in the Focus tab and your chart shows up here.',
     versaoNova: 'A new version of the app is available.',
+    novidadesTitulo: 'What is new',
+    novidadeFundo: 'Choose the app background in Settings.',
+    novidadeOpcoes: 'Edit, theme and language now live in the three dots.',
+    novidadeImportar: 'In Subjects, import a file or use an AI to build it.',
+    novidadeExame: 'Exams and grades tells you if you still qualify for the final exam.',
+    cliqueFechar: 'Click to close',
     atualizar: 'Update',
     conteudos: 'Topics',
     progressoConteudos: '{feitos} of {total} topics',
@@ -627,7 +639,7 @@ let legendaDoVideo = ""; // o que a demonstração está fazendo agora
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", fundo: "circuitos", bimestreAtual: 1, duracoes: {}, notas: {} };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", fundo: "circuitos", novidades: "", bimestreAtual: 1, duracoes: {}, notas: {} };
 }
 
 function carregarDados() {
@@ -3397,6 +3409,28 @@ if (window.location.protocol?.startsWith("http")) {
   });
 }
 
+/* ---------- Caixinha de novidades ---------- */
+
+// Ao publicar uma novidade: atualize os itens no index.html e nos textos, e troque este código
+const NOVIDADES = "2026-12-c";
+
+// Quem já usava o app vê a caixinha uma vez. Quem está chegando agora conhece tudo pelo tutorial
+function mostrarNovidades(primeiraVisita) {
+  if (primeiraVisita) {
+    estado.novidades = NOVIDADES;
+    salvarDados(); // antes do tutorial, que relê os dados salvos ao fechar
+  } else {
+    // espera um instante para a entrada deslizando ser percebida
+    if (estado.novidades !== NOVIDADES) setTimeout(() => pegarElemento("novidades").classList.remove("fora"), 600);
+  }
+}
+
+pegarElemento("novidades").onclick = () => {
+  pegarElemento("novidades").classList.add("fora");
+  estado.novidades = NOVIDADES;
+  salvarDados();
+};
+
 /* ---------- Início do app ---------- */
 
 setInterval(tique, 1000);
@@ -3412,4 +3446,6 @@ document.addEventListener("visibilitychange", () => {
 verificarPomodoro();
 atualizarTela();
 // Primeira visita: ainda não viu o tutorial e não cadastrou nada
-if (!estado.tutorialVisto && !estado.materias.length && !estado.sessoes.length) abrirTutorial();
+const primeiraVisita = !estado.tutorialVisto && !estado.materias.length && !estado.sessoes.length;
+mostrarNovidades(primeiraVisita);
+if (primeiraVisita) abrirTutorial();
