@@ -648,3 +648,14 @@ nav { border: 1px solid var(--borda); }
 .fontes [data-escolha-fonte="moderna"] { font-family: system-ui, sans-serif; justify-content: center; }
 .fontes [data-escolha-fonte="classica"] { font-family: Georgia, "Liberation Serif", "DejaVu Serif", serif; justify-content: center; }
 .fontes [data-escolha-fonte="legivel"] { font-family: Verdana, "DejaVu Sans", sans-serif; justify-content: center; }
+
+/* ---------- Provas e notas em duas colunas, em telas bem largas ---------- */
+@media (min-width: 64rem) {
+  main:has(#aba-tarefas:not([hidden])) { max-width: 68rem; }
+  #aba-tarefas:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--espaco-m);
+  }
+}
