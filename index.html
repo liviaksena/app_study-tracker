@@ -16,6 +16,25 @@
     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
   </button>
 
+  <button id="btn-editar-tela" type="button">
+    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>
+  </button>
+  <div id="barra-edicao" role="status" hidden>
+    <span data-texto="dicaEdicao">Arraste os blocos ou use as setas.</span>
+    <button id="btn-restaurar-tela" type="button" data-texto="restaurarPadrao">Restaurar padrão</button>
+    <button id="btn-concluir-edicao" type="button" data-texto="concluir">Concluir</button>
+  </div>
+
+  <dialog id="dialogo-restaurar" aria-labelledby="titulo-restaurar">
+    <h2 id="titulo-restaurar" data-texto="perguntaRestaurar">O que você quer restaurar?</h2>
+    <p data-texto="dicaRestaurar">Só a organização volta ao original.</p>
+    <div>
+      <button id="btn-cancelar-restaurar" type="button" data-texto="cancelar">Cancelar</button>
+      <button id="btn-restaurar-pagina" type="button" data-texto="soEstaPagina">Só esta página</button>
+      <button id="btn-restaurar-tudo" type="button" data-texto="todoOApp">Todo o app</button>
+    </div>
+  </dialog>
+
   <dialog id="tutorial" aria-labelledby="tour-titulo">
     <small id="tour-contador"></small>
     <h2 id="tour-titulo"></h2>
@@ -68,14 +87,14 @@
       <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg>
     </button>
 
-    <div class="aba" id="aba-geral">
-      <section id="primeiros-passos" hidden>
+    <div class="aba" id="aba-geral" data-area="geral">
+      <section data-bloco="guia" id="primeiros-passos" hidden>
         <h2 data-texto="primeirosPassos">Primeiros passos</h2>
         <ol id="passos"></ol>
         <button id="btn-pular-passos" type="button" class="discreto" data-texto="pular">Pular</button>
       </section>
 
-      <section id="cartao-lembretes" hidden>
+      <section data-bloco="lembretes" id="cartao-lembretes" hidden>
         <h2 data-texto="lembretes">Lembretes</h2>
         <ul id="lembretes"></ul>
       </section>
@@ -83,7 +102,7 @@
       <p class="exemplo">
         <button id="btn-exemplo" type="button">Carregar dados de exemplo</button>
       </p>
-      <section class="resumo" aria-label="Visão geral" data-rotulo="visaoGeral">
+      <section data-bloco="resumo" class="resumo" aria-label="Visão geral" data-rotulo="visaoGeral">
         <div><span data-texto="hoje">Hoje</span><strong id="total-hoje">0min</strong></div>
         <div>
           <span data-texto="semana">Semana</span><strong id="total-semana">0min</strong>
@@ -94,29 +113,29 @@
         <div><span data-texto="pendencias">Pendências</span><strong id="pendentes">0</strong></div>
       </section>
 
-      <section>
+      <section data-bloco="rotina-hoje">
         <h2 data-texto="rotinaDeHoje">Sua rotina de hoje</h2>
         <ul id="rotina-hoje"></ul>
       </section>
 
-      <section>
+      <section data-bloco="grafico">
         <h2 data-texto="ultimos7">Últimos 7 dias</h2>
         <ol id="grafico"></ol>
       </section>
 
-      <section>
+      <section data-bloco="materias-semana">
         <h2 data-texto="materiasSemana">Matérias nesta semana</h2>
         <ul id="progresso-materias"></ul>
       </section>
 
-      <section>
+      <section data-bloco="prazos">
         <h2 data-texto="proximosPrazos">Próximos prazos</h2>
         <ul id="prazos"></ul>
       </section>
     </div>
 
-    <div class="aba" id="aba-foco" hidden>
-      <section>
+    <div class="aba" id="aba-foco" data-area="foco" hidden>
+      <section data-bloco="cronometro">
         <h2 data-texto="cronometro">Cronômetro</h2>
         <select id="modo-timer" aria-label="Modo do cronômetro" data-rotulo="modo">
           <option value="livre" data-texto="modoLivre">Cronômetro livre</option>
@@ -130,8 +149,8 @@
     </div>
 
     <div class="aba" id="aba-rotina" hidden>
-      <div class="coluna">
-      <section class="r-calendario">
+      <div class="coluna" data-area="rotina-1">
+      <section data-bloco="calendario" class="r-calendario">
         <h2 data-texto="calendario">Calendário</h2>
         <div class="mes">
           <button id="mes-anterior" type="button">‹</button>
@@ -149,7 +168,7 @@
         <ul id="itens-do-dia"></ul>
       </section>
 
-      <section class="r-novo">
+      <section data-bloco="novo-bloco" class="r-novo">
         <h2 data-texto="novoBloco">Novo bloco</h2>
         <form id="form-bloco">
           <select id="dia-bloco" aria-label="Dia" data-rotulo="dia"></select>
@@ -160,13 +179,13 @@
       </section>
       </div>
 
-      <div class="coluna">
-      <section class="r-semana">
+      <div class="coluna" data-area="rotina-2">
+      <section data-bloco="minha-semana" class="r-semana">
         <h2 data-texto="minhaSemana">Minha semana</h2>
         <ul id="semana"></ul>
       </section>
 
-      <section class="r-sugerir">
+      <section data-bloco="sugerir" class="r-sugerir">
         <h2 data-texto="sugerirTitulo">Sugerir uma semana</h2>
         <form id="form-sugestao">
           <fieldset id="dias-sugestao">
@@ -188,8 +207,8 @@
       </div>
     </div>
 
-    <div class="aba" id="aba-tarefas" hidden>
-      <section>
+    <div class="aba" id="aba-tarefas" data-area="tarefas" hidden>
+      <section data-bloco="tarefas">
         <h2 data-texto="tarefasEProvas">Tarefas e provas</h2>
         <form id="form-tarefa">
           <select id="tipo-tarefa" aria-label="Tipo" data-rotulo="tipo">
@@ -204,15 +223,15 @@
         <ul id="lista-tarefas"></ul>
       </section>
 
-      <section>
+      <section data-bloco="notas">
         <h2 data-texto="notas">Notas</h2>
         <p id="media-geral"></p>
         <ul id="lista-notas"></ul>
       </section>
     </div>
 
-    <div class="aba" id="aba-materias" hidden>
-      <section>
+    <div class="aba" id="aba-materias" data-area="materias" hidden>
+      <section data-bloco="materias">
         <h2 data-texto="materias">Matérias</h2>
         <form id="form-materia">
           <input id="nova-materia" placeholder="Ex.: Matemática" data-dica="exMateria" maxlength="40" required>
@@ -225,7 +244,7 @@
         <ul id="lista-materias"></ul>
       </section>
 
-      <section>
+      <section data-bloco="meta">
         <h2 data-texto="metaSemanal">Meta semanal</h2>
         <label><span data-texto="horasPorSemana">Horas por semana</span>
           <input id="meta" type="number" min="1" max="168" step="1">
@@ -233,8 +252,8 @@
       </section>
     </div>
 
-    <div class="aba" id="aba-config" hidden>
-      <section>
+    <div class="aba" id="aba-config" data-area="config" hidden>
+      <section data-bloco="paleta">
         <h2 data-texto="paletaDeCores">Paleta de cores</h2>
         <p data-texto="dicaPaleta">Escolha a cor do app. Ela vale no modo claro e no escuro.</p>
         <div class="paletas">
@@ -246,7 +265,7 @@
           <button type="button" data-escolha-paleta="amarelo"><i class="amostra amarelo"></i><span data-texto="paleta_amarelo">Amarelo</span></button>
         </div>
       </section>
-      <section>
+      <section data-bloco="fonte">
         <h2 data-texto="fonteDoApp">Fonte</h2>
         <p data-texto="dicaFonte">Escolha o tipo de letra do app.</p>
         <div class="paletas fontes">
@@ -257,7 +276,7 @@
           <button type="button" data-escolha-fonte="legivel" data-texto="fonte_legivel">Leitura fácil</button>
         </div>
       </section>
-      <section>
+      <section data-bloco="backup">
         <h2 data-texto="backup">Backup dos dados</h2>
         <p data-texto="dicaBackup">Seus dados ficam só neste navegador. Baixe uma cópia de vez em quando e guarde em um lugar seguro.</p>
         <p id="ultimo-backup"></p>

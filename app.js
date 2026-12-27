@@ -168,6 +168,19 @@ const TEXTOS = {
     paleta_amarelo: 'Amarelo',
     fonteDoApp: 'Fonte',
     backup: 'Backup dos dados',
+    editarTela: 'Organizar os blocos da tela',
+    dicaEdicao: 'Arraste os blocos para onde quiser.',
+    restaurarPadrao: 'Restaurar padrão',
+    perguntaRestaurar: 'O que você quer restaurar?',
+    dicaRestaurar: 'Só a organização volta ao original. Matérias, notas, cores e fonte continuam como estão.',
+    soEstaPagina: 'Só esta página',
+    todoOApp: 'Todo o app',
+    concluir: 'Concluir',
+    arrastar: 'Arrastar',
+    moverAntes: 'Mover para cima',
+    moverDepois: 'Mover para baixo',
+    moverEsquerda: 'Deslizar para a esquerda',
+    moverDireita: 'Deslizar para a direita',
     tour0Titulo: 'Que bom ter você aqui!',
     tour0Texto: 'Este app ajuda você a criar uma rotina de estudos, se organizar para as provas e não desanimar no caminho. Vamos dar uma volta rápida? Os dados que aparecem agora são só de exemplo.',
     tour1Titulo: 'Visão geral',
@@ -395,6 +408,19 @@ const TEXTOS = {
     paleta_amarelo: 'Yellow',
     fonteDoApp: 'Font',
     backup: 'Data backup',
+    editarTela: 'Arrange the blocks on screen',
+    dicaEdicao: 'Drag the blocks wherever you like.',
+    restaurarPadrao: 'Reset layout',
+    perguntaRestaurar: 'What do you want to reset?',
+    dicaRestaurar: 'Only the layout goes back to the original. Subjects, grades, colors and font stay as they are.',
+    soEstaPagina: 'This page only',
+    todoOApp: 'The whole app',
+    concluir: 'Done',
+    arrastar: 'Drag',
+    moverAntes: 'Move up',
+    moverDepois: 'Move down',
+    moverEsquerda: 'Slide left',
+    moverDireita: 'Slide right',
     tour0Titulo: 'Great to have you here!',
     tour0Texto: 'This app helps you build a study routine, get organized for exams and keep going. Shall we take a quick tour? The data you see now is just an example.',
     tour1Titulo: 'Overview',
@@ -500,6 +526,7 @@ const TEXTOS = {
 //             fase: "livre", "foco" ou "pausa"
 let estado = carregarDados();
 let passoDoTutorial = null; // null = tutorial fechado
+let editandoTela = false;
 let rodadaDoVideo = 0; // muda para interromper a demonstração que estiver rodando
 let videoPausado = false;
 let videoTerminou = false;
@@ -659,6 +686,9 @@ function atualizarTela() {
   atualizarControlesDoTimer();
   atualizarBotaoDeExemplo();
   atualizarTutorial();
+  aplicarDisposicao();
+  atualizarEdicao();
+  aplicarPosicoes();
 }
 
 function atualizarResumoEMeta() {
@@ -1909,8 +1939,8 @@ const PASSOS_DO_TUTORIAL = [
 
 // Uma cópia vazia do app, mantendo a aparência que você escolheu
 function prepararCopiaVazia() {
-  const { idioma, tema, paleta, fonte, larguraLateral } = estado;
-  estado = { ...criarDadosIniciais(), idioma, tema, paleta, fonte, larguraLateral, guiaDispensado: true };
+  const { idioma, tema, paleta, fonte, larguraLateral, disposicao } = estado;
+  estado = { ...criarDadosIniciais(), idioma, tema, paleta, fonte, larguraLateral, disposicao, guiaDispensado: true };
   materiasAbertas.clear();
   sugestao = null;
 }
@@ -2091,6 +2121,7 @@ async function rodarVideo() {
 }
 
 function abrirTutorial() {
+  editandoTela = false;
   passoDoTutorial = 0; // antes de tudo, para nada do exemplo ser gravado
   prepararDemonstracao();
   pegarElemento("tutorial").showModal();
@@ -2133,6 +2164,353 @@ function atualizarTutorial() {
   pegarElemento("tour-proximo").textContent = traduzir(ultimo ? "comecarAUsar" : "proximo");
   pegarElemento("tour-voltar").hidden = passoDoTutorial === 0;
   pegarElemento("tour-pular").hidden = ultimo;
+}
+
+/* ---------- Organizar os blocos da tela ---------- */
+
+// A ordem original é lida do HTML, antes de aplicar a sua
+const AREAS = [...document.querySelectorAll("[data-area]")];
+const blocosDaArea = (area) => [...area.children].filter((filho) => filho.dataset.bloco);
+const ORDEM_PADRAO = Object.fromEntries(AREAS.map((area) => [area.dataset.area, blocosDaArea(area).map((b) => b.dataset.bloco)]));
+
+// estado.disposicao guarda, para cada área, os nomes dos blocos na ordem escolhida
+function aplicarDisposicao() {
+  const disposicao = estado.disposicao ?? ORDEM_PADRAO;
+
+  for (const area of AREAS) {
+    const nomes = Array.isArray(disposicao[area.dataset.area]) ? disposicao[area.dataset.area] : [];
+    const blocos = nomes.map((nome) => document.querySelector(`[data-bloco="${CSS.escape(String(nome))}"]`)).filter(Boolean);
+    const atuais = blocosDaArea(area);
+    // Só mexe no que mudou, para não tirar o cursor do campo em que você está digitando
+    if (blocos.some((bloco, i) => atuais[i] !== bloco)) area.append(...blocos);
+  }
+
+  // Na Rotina, o celular só segue a ordem do HTML se você tiver mudado os blocos dela
+  pegarElemento("aba-rotina").dataset.propria = String(["rotina-1", "rotina-2"].some(
+    (area) => disposicao[area] && String(disposicao[area]) !== String(ORDEM_PADRAO[area])
+  ));
+}
+
+function salvarDisposicao() {
+  estado.disposicao = Object.fromEntries(
+    AREAS.map((area) => [area.dataset.area, blocosDaArea(area).map((bloco) => bloco.dataset.bloco)])
+  );
+  salvarDados();
+}
+
+/* Organização livre: em telas largas, cada bloco vai para onde você quiser, sem sobrepor outro.
+   estado.livre guarda { aba: { nomeDoBloco: { x, y, w } } }, com x e y medidos a partir do canto da aba */
+
+const PASSO = 24; // pixels a cada clique nas setas
+const ESPACO = 16; // distância mínima entre dois blocos
+const LARGURA_MINIMA_DO_BLOCO = 320;
+const BORDA = 14; // faixa de cada lado que serve para mudar a largura
+const telaLarga = () => window.innerWidth >= 768; // no celular os blocos ficam em uma coluna
+
+const abaAtual = () => document.querySelector(".aba:not([hidden])");
+const blocosVisiveis = (aba) => [...aba.querySelectorAll("[data-bloco]")].filter((bloco) => !bloco.hidden);
+
+// Até onde os blocos podem ir sem sair da tela nem passar por baixo da barra lateral
+function areaLivre(aba) {
+  const { left, width } = aba.getBoundingClientRect();
+  const barra = document.querySelector("nav").getBoundingClientRect();
+  return { minimo: barra.right + 8 - left, maximo: document.documentElement.clientWidth - 8 - left, natural: width };
+}
+
+function ajustarPosicao(posicao, area) {
+  const w = Math.min(area.maximo - area.minimo, Math.max(Math.min(LARGURA_MINIMA_DO_BLOCO, area.natural), posicao.w));
+  return {
+    w: Math.round(w),
+    x: Math.round(Math.min(area.maximo - w, Math.max(area.minimo, posicao.x))),
+    y: Math.round(Math.max(0, posicao.y)),
+  };
+}
+
+// Coloca os blocos nas posições pedidas; quem encostaria em outro desce até haver espaço.
+// "fixo" é o bloco que você está movendo: ele fica onde você deixou e os outros abrem caminho
+function posicionar(aba, posicoes, fixo) {
+  const area = areaLivre(aba);
+  const exemplo = aba.querySelector(".exemplo");
+  const topo = exemplo?.offsetHeight ? exemplo.offsetHeight + ESPACO : 0;
+
+  const itens = blocosVisiveis(aba).map((bloco) => {
+    const salvo = posicoes[bloco.dataset.bloco];
+    // Um bloco sem posição (como lembretes que acabaram de surgir) entra no alto
+    const pedido = salvo ?? { x: 0, y: 0, w: area.natural };
+    const posicao = ajustarPosicao(pedido, area);
+    bloco.style.width = `${posicao.w}px`;
+    return { bloco, ...posicao, h: bloco.offsetHeight, ordem: bloco === fixo ? 0 : salvo ? 2 : 1 };
+  });
+  itens.sort((a, b) => (a.ordem === 0 ? -1 : b.ordem === 0 ? 1 : a.y - b.y || a.ordem - b.ordem || a.x - b.x));
+
+  const colocados = [];
+  for (const item of itens) {
+    let batida;
+    do {
+      batida = colocados.find((outro) =>
+        item.x < outro.x + outro.w + ESPACO && outro.x < item.x + item.w + ESPACO &&
+        item.y < outro.y + outro.h + ESPACO && outro.y < item.y + item.h + ESPACO
+      );
+      if (batida) item.y = batida.y + batida.h + ESPACO;
+    } while (batida);
+    colocados.push(item);
+    item.bloco.style.left = `${item.x}px`;
+    item.bloco.style.top = `${item.y + topo}px`;
+  }
+  aba.style.height = `${topo + Math.max(0, ...colocados.map((item) => item.y + item.h))}px`;
+  return Object.fromEntries(colocados.map((item) => [item.bloco.dataset.bloco, { x: item.x, y: item.y, w: item.w }]));
+}
+
+// Onde os blocos estão agora na tela: o ponto de partida do primeiro movimento
+function medirPosicoes(aba) {
+  const origem = aba.getBoundingClientRect();
+  const exemplo = aba.querySelector(".exemplo");
+  const topo = exemplo?.offsetHeight ? exemplo.offsetHeight + ESPACO : 0;
+  return Object.fromEntries(blocosVisiveis(aba).map((bloco) => {
+    const r = bloco.getBoundingClientRect();
+    return [bloco.dataset.bloco, { x: Math.round(r.left - origem.left), y: Math.round(r.top - origem.top - topo), w: Math.round(r.width) }];
+  }));
+}
+
+const posicoesDe = (aba) => ({ ...(estado.livre?.[aba.id] ?? medirPosicoes(aba)) });
+
+function salvarPosicoes(aba, posicoes) {
+  estado.livre = { ...estado.livre, [aba.id]: { ...estado.livre?.[aba.id], ...posicoes } };
+  salvarDados();
+}
+
+// Refaz a organização da aba aberta (o que não foi mexido segue o desenho original)
+function aplicarPosicoes() {
+  const aba = abaAtual();
+  for (const outra of document.querySelectorAll(".aba")) {
+    const livre = telaLarga() && Boolean(estado.livre?.[outra.id]);
+    outra.classList.toggle("livre", livre);
+    if (livre) continue;
+    outra.style.height = "";
+    for (const bloco of outra.querySelectorAll("[data-bloco]")) bloco.style.left = bloco.style.top = bloco.style.width = "";
+  }
+  if (aba?.classList.contains("livre")) posicionar(aba, estado.livre[aba.id]);
+}
+
+// Move o bloco para o lado ou para cima e para baixo (setas da tela e do teclado)
+function empurrar(bloco, dx, dy) {
+  if (!telaLarga()) {
+    if (dy) moverBloco(bloco, Math.sign(dy));
+    return;
+  }
+  const aba = bloco.closest(".aba");
+  const posicoes = posicoesDe(aba);
+  const nome = bloco.dataset.bloco;
+  aba.classList.add("livre");
+  posicoes[nome] = { ...posicoes[nome], x: posicoes[nome].x + dx, y: Math.max(0, posicoes[nome].y + dy) };
+  salvarPosicoes(aba, posicionar(aba, posicoes, bloco));
+}
+
+// De que lado do bloco está o ponteiro: -1 borda esquerda, 1 borda direita, 0 no meio
+function bordaSob(bloco, x) {
+  const { left, right } = bloco.getBoundingClientRect();
+  if (x - left <= BORDA) return -1;
+  return right - x <= BORDA ? 1 : 0;
+}
+
+// Durante a edição: arrastar pelo meio (ou pelo ⠿) move o bloco; pelas bordas, muda a largura
+function ligarArrasto(bloco) {
+  let gesto = null;
+  bloco.onpointerdown = (evento) => {
+    const naAlca = evento.target.closest(".alca");
+    if (!telaLarga() || (evento.target.closest(".faixa-mover button") && !naAlca)) return;
+    evento.preventDefault();
+    const aba = bloco.closest(".aba");
+    const posicoes = posicoesDe(aba);
+    gesto = {
+      aba, posicoes, inicio: posicoes[bloco.dataset.bloco], lado: naAlca ? 0 : bordaSob(bloco, evento.clientX),
+      x: evento.pageX, y: evento.pageY, resultado: null,
+    };
+    aba.classList.add("livre");
+    bloco.classList.add("arrastando");
+    bloco.setPointerCapture(evento.pointerId);
+    posicionar(aba, posicoes, bloco);
+  };
+  bloco.onpointermove = (evento) => {
+    if (!gesto) {
+      bloco.style.cursor = telaLarga() && bordaSob(bloco, evento.clientX) ? "col-resize" : "";
+      return;
+    }
+    if (evento.clientY < 80) window.scrollBy(0, -16);
+    else if (evento.clientY > window.innerHeight - 80) window.scrollBy(0, 16);
+
+    const { inicio, lado } = gesto;
+    const dx = evento.pageX - gesto.x;
+    let novo = { x: inicio.x + dx, y: inicio.y + evento.pageY - gesto.y, w: inicio.w };
+    if (lado) {
+      const area = areaLivre(gesto.aba);
+      const folga = lado < 0 ? inicio.x - area.minimo : area.maximo - inicio.x - inicio.w;
+      const w = Math.min(inicio.w + folga, Math.max(Math.min(LARGURA_MINIMA_DO_BLOCO, area.natural), inicio.w + dx * lado));
+      novo = { x: lado < 0 ? inicio.x + inicio.w - w : inicio.x, y: inicio.y, w };
+    }
+    gesto.resultado = posicionar(gesto.aba, { ...gesto.posicoes, [bloco.dataset.bloco]: novo }, bloco);
+  };
+  bloco.onpointerup = bloco.onpointercancel = () => {
+    if (!gesto) return;
+    const { aba, resultado } = gesto;
+    gesto = null;
+    bloco.classList.remove("arrastando");
+    if (resultado) salvarPosicoes(aba, resultado);
+    else aplicarPosicoes(); // só um clique: nada muda
+  };
+}
+
+// "aba" é a página atual; sem ela, o app inteiro volta ao padrão. Seus dados não são tocados
+function restaurarDisposicao(aba) {
+  const areas = AREAS.filter((area) => !aba || area.closest(".aba") === aba);
+  for (const area of areas) {
+    area.append(...ORDEM_PADRAO[area.dataset.area].map((nome) => document.querySelector(`[data-bloco="${nome}"]`)));
+  }
+
+  if (aba) {
+    delete estado.livre?.[aba.id];
+    for (const area of areas) {
+      if (estado.disposicao) estado.disposicao[area.dataset.area] = [...ORDEM_PADRAO[area.dataset.area]];
+    }
+  } else {
+    delete estado.disposicao;
+    delete estado.livre;
+    delete estado.larguraLateral;
+  }
+  salvarDados();
+}
+
+// Sobe ou desce um bloco; na aba com duas colunas, passa de uma para a outra
+function moverBloco(bloco, passo) {
+  const area = bloco.parentElement;
+  const vizinhas = AREAS.filter((outra) => outra.closest(".aba") === area.closest(".aba"));
+  const blocos = blocosDaArea(area).filter((b) => !b.hidden);
+  const alvo = blocos[blocos.indexOf(bloco) + passo];
+
+  if (alvo) {
+    if (passo < 0) alvo.before(bloco);
+    else alvo.after(bloco);
+  } else {
+    const destino = vizinhas[vizinhas.indexOf(area) + passo];
+    if (!destino) return;
+    if (passo < 0) destino.append(bloco);
+    else destino.prepend(bloco);
+  }
+  salvarDisposicao();
+}
+
+function criarBotaoDeMover(classe, simbolo, rotulo) {
+  const botao = criarElemento("button", simbolo);
+  botao.type = "button";
+  botao.className = classe;
+  botao.dataset.rotulo = rotulo;
+  return botao;
+}
+
+// A faixa que aparece no topo de cada bloco durante a edição
+function criarFaixaDeMover(bloco) {
+  const alca = criarBotaoDeMover("alca", "⠿", "arrastar");
+  const botoes = [["↑", "moverAntes"], ["↓", "moverDepois"], ["←", "moverEsquerda"], ["→", "moverDireita"]].map(
+    ([simbolo, rotulo], i) => criarBotaoDeMover(i < 2 ? "seta" : "seta lado", simbolo, rotulo)
+  );
+  const DIRECOES = [[0, -PASSO], [0, PASSO], [-PASSO, 0], [PASSO, 0]];
+  botoes.forEach((botao, i) => {
+    botao.onclick = () => {
+      empurrar(bloco, ...DIRECOES[i]);
+      botao.focus();
+    };
+  });
+
+  // Pelo teclado, com o ⠿ selecionado, as setas fazem o mesmo
+  alca.onkeydown = (evento) => {
+    const i = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(evento.key);
+    if (i < 0) return;
+    evento.preventDefault();
+    empurrar(bloco, ...DIRECOES[i]);
+    alca.focus();
+  };
+
+  // Arrastar com o mouse ou com o dedo
+  let arrastando = false;
+  alca.onpointerdown = (evento) => {
+    if (telaLarga()) return; // em telas largas quem cuida é o arrasto do bloco
+    evento.preventDefault();
+    alca.setPointerCapture(evento.pointerId);
+    arrastando = true;
+    bloco.classList.add("arrastando");
+  };
+  alca.onpointermove = (evento) => {
+    if (!arrastando) return;
+    // Rola a página quando o dedo ou o mouse chega perto das bordas
+    if (evento.clientY < 80) window.scrollBy(0, -16);
+    else if (evento.clientY > window.innerHeight - 80) window.scrollBy(0, 16);
+
+    const sob = document.elementFromPoint(evento.clientX, evento.clientY);
+    const aba = bloco.closest(".aba");
+    const alvo = sob?.closest("[data-bloco]");
+    if (alvo && alvo !== bloco && alvo.closest(".aba") === aba) {
+      const { top, height } = alvo.getBoundingClientRect();
+      if (evento.clientY < top + height / 2) alvo.before(bloco);
+      else alvo.after(bloco);
+    } else if (!alvo) {
+      const coluna = sob?.closest(".coluna");
+      if (coluna && coluna.closest(".aba") === aba && coluna !== bloco.parentElement) coluna.append(bloco);
+    }
+    // Ao mudar o bloco de lugar o navegador pode soltar o ponteiro; segura de novo
+    if (!alca.hasPointerCapture(evento.pointerId)) alca.setPointerCapture(evento.pointerId);
+  };
+  alca.onpointerup = alca.onpointercancel = () => {
+    if (!arrastando) return;
+    arrastando = false;
+    bloco.classList.remove("arrastando");
+    salvarDisposicao();
+  };
+
+  const faixa = document.createElement("div");
+  faixa.className = "faixa-mover";
+  faixa.append(alca, ...botoes);
+  return faixa;
+}
+
+function atualizarEdicao() {
+  const botao = pegarElemento("btn-editar-tela");
+  botao.title = traduzir("editarTela");
+  botao.setAttribute("aria-label", traduzir("editarTela"));
+  botao.setAttribute("aria-pressed", String(editandoTela));
+  pegarElemento("barra-edicao").hidden = !editandoTela;
+  document.documentElement.dataset.editando = String(editandoTela);
+
+  for (const bloco of document.querySelectorAll("[data-bloco]")) {
+    const faixa = bloco.querySelector(":scope > .faixa-mover");
+    if (editandoTela && !faixa) {
+      bloco.prepend(criarFaixaDeMover(bloco)); // só aparece no celular
+      ligarArrasto(bloco);
+      // Sem botões na tela larga, o teclado move o bloco selecionado
+      bloco.tabIndex = 0;
+      bloco.onkeydown = (evento) => {
+        const direcao = { ArrowUp: [0, -PASSO], ArrowDown: [0, PASSO], ArrowLeft: [-PASSO, 0], ArrowRight: [PASSO, 0] }[evento.key];
+        if (!direcao || evento.target !== bloco || !telaLarga()) return;
+        evento.preventDefault();
+        empurrar(bloco, ...direcao);
+        bloco.focus();
+      };
+    } else if (!editandoTela && faixa) {
+      faixa.remove();
+      bloco.onpointerdown = bloco.onpointermove = bloco.onpointerup = bloco.onpointercancel = null;
+      bloco.style.cursor = "";
+      bloco.onkeydown = null;
+      bloco.removeAttribute("tabindex");
+    }
+  }
+  for (const item of document.querySelectorAll(".faixa-mover button")) {
+    item.setAttribute("aria-label", traduzir(item.dataset.rotulo));
+    item.title = traduzir(item.dataset.rotulo);
+  }
+}
+
+function alternarEdicao(ligar) {
+  editandoTela = ligar;
+  atualizarTela();
 }
 
 /* ---------- Backup ---------- */
@@ -2476,6 +2854,17 @@ for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
   };
 }
 
+pegarElemento("btn-editar-tela").onclick = () => alternarEdicao(!editandoTela);
+pegarElemento("btn-concluir-edicao").onclick = () => alternarEdicao(false);
+const perguntaDeRestaurar = pegarElemento("dialogo-restaurar");
+pegarElemento("btn-restaurar-tela").onclick = () => perguntaDeRestaurar.showModal();
+pegarElemento("btn-cancelar-restaurar").onclick = () => perguntaDeRestaurar.close();
+for (const [id, soAPagina] of [["btn-restaurar-pagina", true], ["btn-restaurar-tudo", false]]) {
+  pegarElemento(id).onclick = () => {
+    perguntaDeRestaurar.close();
+    restaurarDisposicao(soAPagina ? document.querySelector(".aba:not([hidden])") : null);
+  };
+}
 pegarElemento("btn-tutorial").onclick = abrirTutorial;
 pegarElemento("tour-pular").onclick = fecharTutorial;
 pegarElemento("tour-voltar").onclick = () => mostrarPasso(passoDoTutorial - 1);
@@ -2566,6 +2955,15 @@ pegarElemento("btn-pular-passos").onclick = () => {
 };
 
 window.addEventListener("hashchange", mostrarAba);
+window.addEventListener("hashchange", aplicarPosicoes);
+window.addEventListener("resize", aplicarPosicoes);
+// Se um bloco mudar de altura (ao abrir uma lista, por exemplo), os outros se ajustam
+if (window.ResizeObserver) {
+  const observador = new window.ResizeObserver(() => {
+    if (!document.querySelector("[data-bloco].arrastando")) aplicarPosicoes();
+  });
+  document.querySelectorAll("[data-bloco]").forEach((bloco) => observador.observe(bloco));
+}
 
 // Mantém abas abertas sincronizadas para uma não sobrescrever a outra
 window.addEventListener("storage", () => {

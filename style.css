@@ -778,3 +778,68 @@ li.materia li.nota small { font-size: 0.7rem; }
   nav a[aria-current="page"] { background: var(--lavanda); box-shadow: 0 4px 12px color-mix(in srgb, var(--destaque) 25%, transparent); }
   #puxador { left: calc(var(--largura-lateral, 13rem) + 0.75rem); }
 }
+
+/* ---------- Organizar os blocos da tela ---------- */
+#btn-editar-tela { position: fixed; right: 1.6rem; bottom: 5.75rem; z-index: 2; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: var(--cartao); border: 2px solid var(--borda); box-shadow: var(--sombra); }
+#btn-editar-tela[aria-pressed="true"] { background: var(--lavanda); border-color: var(--destaque); }
+#barra-edicao:not([hidden]) { position: fixed; left: 50%; bottom: 1rem; z-index: 3; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; width: max-content; max-width: calc(100% - 11rem); padding: 0.6rem 1rem; background: var(--cartao); border: 2px solid var(--destaque); border-radius: var(--raio-grande); box-shadow: var(--sombra); }
+.faixa-mover { grid-column: 1 / -1; display: flex; justify-content: center; gap: 0.5rem; margin-bottom: var(--espaco-p); }
+.faixa-mover button { min-width: 3rem; padding: 0.35rem 0.75rem; }
+.faixa-mover .alca { cursor: grab; touch-action: none; flex: 1; max-width: 12rem; }
+:root[data-editando="true"] [data-bloco] { outline: 2px dashed var(--destaque); outline-offset: 2px; }
+/* Durante a edição o conteúdo não responde a cliques, só a faixa de mover */
+:root[data-editando="true"] [data-bloco] > :not(.faixa-mover) { pointer-events: none; opacity: 0.75; }
+:root[data-editando="true"] .coluna { min-height: 6rem; }
+[data-bloco].arrastando { opacity: 0.6; outline-style: solid; }
+/* Com uma ordem escolhida por você, o celular segue essa ordem */
+#aba-rotina[data-propria="true"] [data-bloco] { order: 0; }
+@media (max-width: 36rem) {
+  #btn-editar-tela { right: 1.1rem; bottom: calc(9.25rem + env(safe-area-inset-bottom)); }
+  #barra-edicao:not([hidden]) { bottom: calc(5rem + env(safe-area-inset-bottom)); max-width: calc(100% - 6rem); left: 0.75rem; transform: none; }
+}
+
+/* Deslizar para os lados */
+.faixa-mover { flex-wrap: wrap; }
+.faixa-mover button { min-width: 2.5rem; }
+@media (min-width: 48rem) { :root[data-editando="true"] [data-bloco] { cursor: ew-resize; user-select: none; } }
+/* As abas de duas colunas ficam um pouco mais estreitas, para sobrar espaço nas laterais */
+@media (min-width: 64rem) { main:has(#aba-rotina:not([hidden])), main:has(#aba-tarefas:not([hidden])) { max-width: 60rem; } }
+
+/* As bordas coloridas mostram onde puxar para mudar a largura */
+@media (min-width: 48rem) {
+  :root[data-editando="true"] [data-bloco] { box-shadow: inset 6px 0 0 var(--lavanda), inset -6px 0 0 var(--lavanda); }
+}
+
+/* A barra de edição fica centrada na área dos blocos, sem cobrir a lateral */
+@media (min-width: 48rem) {
+  #barra-edicao:not([hidden]) { left: calc(50% + var(--largura-lateral, 13rem) / 2 - 1.5rem); max-width: calc(100% - var(--largura-lateral, 13rem) - 10rem); }
+}
+
+/* ---------- Pergunta antes de restaurar ---------- */
+#dialogo-restaurar { width: min(28rem, calc(100% - 2rem)); padding: var(--espaco-m); color: var(--texto); background: var(--cartao); border: 2px solid var(--destaque); border-radius: var(--raio-grande); box-shadow: var(--sombra); }
+#dialogo-restaurar::backdrop { background: rgba(30, 25, 50, 0.45); }
+#dialogo-restaurar div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+#btn-cancelar-restaurar { margin-right: auto; background: none; }
+
+/* Faixa de mover discreta: sem fundo, o destaque só aparece ao passar o mouse */
+.faixa-mover { justify-content: flex-end; align-items: center; gap: 0.1rem; margin: -0.5rem 0 0.25rem; }
+.faixa-mover button, .faixa-mover .alca { flex: none; min-width: 1.9rem; min-height: 1.9rem; padding: 0; background: transparent; color: var(--texto-suave); font-weight: 400; line-height: 1; border-radius: 8px; }
+.faixa-mover .alca { margin-right: auto; font-size: 1.1rem; }
+.faixa-mover button:hover { background: var(--lavanda-clara); color: var(--texto); }
+@media (max-width: 47.99rem) { .faixa-mover .lado { display: none; } .faixa-mover button, .faixa-mover .alca { min-width: 2.75rem; min-height: 2.75rem; } }
+
+/* ---------- Organização livre ---------- */
+.aba.livre:not([hidden]), #aba-rotina.livre:not([hidden]), #aba-tarefas.livre:not([hidden]) { display: block; position: relative; }
+#aba-rotina.livre .coluna { display: contents; }
+.aba.livre [data-bloco] { position: absolute; margin: 0; }
+:root[data-editando="true"] [data-bloco] { cursor: move; }
+.aba.livre [data-bloco].arrastando { z-index: 2; opacity: 0.85; }
+/* Espaço no fim da página para a barra de edição não cobrir o último bloco */
+:root[data-editando="true"] body { padding-bottom: 12rem; }
+
+/* Em telas largas basta arrastar o bloco; o ⠿ e as setas ficam só no celular */
+@media (min-width: 48rem) {
+  .faixa-mover { display: none; }
+  :root[data-editando="true"] [data-bloco] { touch-action: none; }
+  :root[data-editando="true"] [data-bloco]:focus-visible { outline: 3px solid var(--destaque); }
+}
