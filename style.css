@@ -703,3 +703,69 @@ li.materia li.nota small { font-size: 0.7rem; }
   :root[data-lateral="icones"] nav a { justify-content: center; padding-left: 0; padding-right: 0; }
   :root[data-lateral="icones"] nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* ---------- Tutorial ---------- */
+#btn-tutorial { position: absolute; top: 0.75rem; right: 7.75rem; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: var(--cartao); box-shadow: var(--sombra); }
+#btn-tutorial:hover { background: var(--lavanda-clara); }
+/* A caixa fica embaixo, para a tela explicada continuar visível */
+#tutorial { inset: auto 1rem 1rem auto; margin: 0; width: min(26rem, calc(100% - 2rem)); max-height: 70vh; padding: var(--espaco-m); color: var(--texto); background: var(--cartao); border: 2px solid var(--destaque); border-radius: var(--raio-grande); box-shadow: var(--sombra); }
+#tutorial::backdrop { background: rgba(30, 25, 50, 0.3); }
+#tutorial small { color: var(--texto-suave); }
+#tutorial h2 { margin: 0.25rem 0 0.5rem; }
+#tutorial div { display: flex; justify-content: flex-end; gap: 0.5rem; }
+#tour-pular { margin-right: auto; background: none; }
+#tour-voltar { background: var(--lavanda-clara); }
+
+/* O botão do tutorial fica no canto inferior direito, sempre à mão */
+#btn-tutorial { position: fixed; top: auto; right: 1.25rem; bottom: 1.25rem; z-index: 2; width: 3.75rem; height: 3.75rem; border: 2px solid var(--destaque); }
+#btn-tutorial .icone { width: 2rem; height: 2rem; }
+/* No celular ele sobe para não cobrir as abas */
+@media (max-width: 36rem) {
+  #btn-tutorial { right: 0.75rem; bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
+}
+
+/* Branco nos dois modos, com a lâmpada na cor da paleta */
+#btn-tutorial, #btn-tutorial:hover { background: #ffffff; color: #6f5fb8; color: color-mix(in srgb, var(--destaque) 80%, #000); }
+#btn-tutorial:hover { transform: scale(1.06); }
+
+/* ---------- Demonstração animada do tutorial ---------- */
+#tutorial div { flex-wrap: wrap; }
+#tutorial.modo-video { inset: 0; margin: auto; width: min(46rem, calc(100% - 1rem)); height: fit-content; max-height: 96vh; }
+#tutorial.modo-video::backdrop { background: rgba(20, 16, 36, 0.7); }
+#player { margin: 0 0 var(--espaco-p); border: 2px solid var(--borda); border-radius: var(--raio-pequeno); overflow: hidden; }
+#player[hidden] { display: none; }
+#player figcaption { display: flex; gap: 0.35rem; padding: 0.5rem; background: var(--lavanda); }
+#player figcaption i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--cartao); }
+#tela-video { position: relative; display: flex; height: min(22rem, 50vh); margin: 0; padding: 0; border: none; border-radius: 0; box-shadow: none; background: var(--fundo); overflow: hidden; }
+#tutorial #tela-video div { display: block; }
+#tutorial #tela-video .mini-menu { display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 0.25rem; flex: 0 0 27%; padding: 0.5rem; background: var(--cartao); font-size: 0.8rem; font-weight: 600; }
+.mini-menu div { padding: 0.35rem 0.5rem; border-radius: 8px; }
+.mini-menu .atual { background: var(--lavanda); }
+.mini-palco { flex: 1; min-width: 0; padding: 0.75rem 1rem; }
+.mini-titulo { font-family: var(--fonte-titulo, var(--fonte-codigo)); font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+.mini-rotulo { font-size: 0.85rem; color: var(--texto-suave); }
+.mini-campo { min-height: 2.4rem; padding: 0.45rem 0.75rem; background: var(--cartao); border: 2px solid var(--borda); border-radius: 10px; }
+#tutorial #tela-video .mini-botao { display: inline-block; margin: 0.5rem 0; padding: 0.4rem 1.1rem; background: var(--lavanda); border-radius: 10px; font-weight: 600; transition: transform 0.2s; }
+#tutorial #tela-video .mini-botao.clicado { transform: scale(0.9); outline: 4px solid var(--destaque); }
+.mini-item { margin-top: 0.35rem; padding: 0.35rem 0.75rem; background: var(--cartao); border-left: 4px solid var(--destaque); border-radius: 8px; font-size: 0.9rem; animation: aparecer 0.4s ease; }
+.mini-relogio { margin-top: 0.25rem; padding: 0.75rem; text-align: center; font: 700 2.5rem var(--fonte-codigo); background: var(--lavanda-clara); border-radius: var(--raio-pequeno); }
+#tutorial #tela-video .mini-resumo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+.mini-resumo div { padding: 0.75rem; text-align: center; background: var(--lavanda-clara); border-radius: var(--raio-pequeno); }
+.mini-resumo span, .mini-resumo strong { display: block; }
+.mini-resumo strong { font-size: 1.4rem; }
+#andamento-video { height: 0.4rem; margin: 0; border-radius: 0; }
+#tour-cursor { position: absolute; left: 50%; top: 85%; z-index: 1; width: 2rem; height: 2rem; fill: #fff; stroke: #2b2640; stroke-width: 1.5; stroke-linejoin: round; pointer-events: none; transition: left 0.7s ease, top 0.7s ease; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+@media (prefers-reduced-motion: reduce) { #tour-cursor { transition: none; } }
+@media (max-width: 36rem) {
+  #tutorial #tela-video .mini-menu { display: none; }
+}
+
+/* Clicar na tela do vídeo pausa e continua */
+#tutorial .quadro { display: block; position: relative; }
+#tutorial #tour-video { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; width: 100%; padding: 0; background: transparent; border-radius: 0; cursor: pointer; }
+#tutorial #tour-video:focus-visible { outline: 3px solid var(--destaque); outline-offset: -3px; }
+#tour-video svg { display: none; width: 4.5rem; height: 4.5rem; padding: 1.1rem; border-radius: 50%; background: rgba(255, 255, 255, 0.95); box-shadow: var(--sombra); fill: #3f3a52; }
+#tutorial #tour-video.parado { background: rgba(30, 25, 50, 0.25); }
+#tour-video.parado:not(.fim) .tocar, #tour-video.fim .repetir { display: block; }
+#tour-video .repetir { fill: none; stroke: #3f3a52; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

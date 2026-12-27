@@ -168,6 +168,41 @@ const TEXTOS = {
     paleta_amarelo: 'Amarelo',
     fonteDoApp: 'Fonte',
     backup: 'Backup dos dados',
+    tour0Titulo: 'Que bom ter você aqui!',
+    tour0Texto: 'Este app ajuda você a criar uma rotina de estudos, se organizar para as provas e não desanimar no caminho. Vamos dar uma volta rápida? Os dados que aparecem agora são só de exemplo.',
+    tour1Titulo: 'Visão geral',
+    tour1Texto: 'Aqui você vê os lembretes, a rotina de hoje, o tempo estudado e sua sequência de dias.',
+    tour2Titulo: 'Foco',
+    tour2Texto: 'Escolha a matéria e use o cronômetro livre ou o Pomodoro. O tempo entra nos seus gráficos.',
+    tour3Titulo: 'Rotina',
+    tour3Texto: 'Monte sua semana, peça uma sugestão e acompanhe tudo pelo calendário.',
+    tour4Titulo: 'Matérias',
+    tour4Texto: 'Cadastre as matérias e os conteúdos de cada bimestre. É assim que o app planeja o que estudar.',
+    tour5Titulo: 'Provas e notas',
+    tour5Texto: 'Anote tarefas e provas, registre as notas e veja quanto falta para passar direto.',
+    tour6Titulo: 'Configurações',
+    tour6Texto: 'Escolha cores e fonte. Aqui também fica o backup, para guardar uma cópia dos seus dados.',
+    tour7Titulo: 'Você está no caminho!',
+    tour7Texto: 'Não precisa fazer tudo de uma vez: um pouco por dia já muda o semestre. Que seus estudos sejam leves e suas conquistas, muitas. Boa sorte!',
+    pularTutorial: 'Pular',
+    tourVideoTitulo: 'Veja na prática',
+    tourVideoTexto: 'Assista a uma semana de estudos sendo montada.',
+    videoMateria: 'Cadastrando as matérias…',
+    videoMeta: 'Definindo a meta da semana…',
+    videoConteudo: 'Adicionando um conteúdo do bimestre…',
+    videoRotina: 'Pedindo uma sugestão de rotina…',
+    videoFoco: 'Estudando com o cronômetro…',
+    videoNota: 'Registrando uma nota…',
+    videoResumo: 'E tudo aparece na Visão geral.',
+    videoFim: 'Pronto! Agora é a sua vez.',
+    pausar: 'Pausar',
+    continuar: 'Continuar',
+    verDeNovo: 'Ver de novo',
+    voltar: 'Voltar',
+    proximo: 'Próximo',
+    comecarAUsar: 'Começar a usar',
+    reverTutorial: 'Rever o tutorial',
+    passoDe: '{n} de {total}',
     ajustarLateral: 'Arraste para mudar a largura da barra lateral. Dois cliques voltam ao normal.',
     dicaBackup: 'Seus dados ficam só neste navegador. Baixe uma cópia de vez em quando e guarde em um lugar seguro.',
     baixarBackup: 'Baixar backup',
@@ -360,6 +395,41 @@ const TEXTOS = {
     paleta_amarelo: 'Yellow',
     fonteDoApp: 'Font',
     backup: 'Data backup',
+    tour0Titulo: 'Great to have you here!',
+    tour0Texto: 'This app helps you build a study routine, get organized for exams and keep going. Shall we take a quick tour? The data you see now is just an example.',
+    tour1Titulo: 'Overview',
+    tour1Texto: 'Here are your reminders, today’s routine, time studied and your streak.',
+    tour2Titulo: 'Focus',
+    tour2Texto: 'Pick a subject and use the free timer or Pomodoro. The time goes into your charts.',
+    tour3Titulo: 'Routine',
+    tour3Texto: 'Build your week, ask for a suggestion and follow it all on the calendar.',
+    tour4Titulo: 'Subjects',
+    tour4Texto: 'Add your subjects and the topics of each term. That is how the app plans what to study.',
+    tour5Titulo: 'Exams and grades',
+    tour5Texto: 'Write down tasks and exams, record grades and see what you need to pass.',
+    tour6Titulo: 'Settings',
+    tour6Texto: 'Choose colors and font. The backup is here too, to keep a copy of your data.',
+    tour7Titulo: 'You are on your way!',
+    tour7Texto: 'No need to do it all at once: a little each day changes the whole term. May your studies feel light and your wins be many. Good luck!',
+    pularTutorial: 'Skip',
+    tourVideoTitulo: 'See it in action',
+    tourVideoTexto: 'Watch a study week being set up.',
+    videoMateria: 'Adding the subjects…',
+    videoMeta: 'Setting the weekly goal…',
+    videoConteudo: 'Adding a topic for the term…',
+    videoRotina: 'Asking for a routine suggestion…',
+    videoFoco: 'Studying with the timer…',
+    videoNota: 'Recording a grade…',
+    videoResumo: 'And it all shows up in the Overview.',
+    videoFim: 'Done! Now it is your turn.',
+    pausar: 'Pause',
+    continuar: 'Resume',
+    verDeNovo: 'Watch again',
+    voltar: 'Back',
+    proximo: 'Next',
+    comecarAUsar: 'Start using it',
+    reverTutorial: 'Replay the tour',
+    passoDe: '{n} of {total}',
     ajustarLateral: 'Drag to resize the sidebar. Double-click to reset.',
     dicaBackup: 'Your data stays only in this browser. Download a copy now and then and keep it somewhere safe.',
     baixarBackup: 'Download backup',
@@ -429,6 +499,11 @@ const TEXTOS = {
 //   timer:    null (parado) ou { materia, inicio (em milissegundos), fase }
 //             fase: "livre", "foco" ou "pausa"
 let estado = carregarDados();
+let passoDoTutorial = null; // null = tutorial fechado
+let rodadaDoVideo = 0; // muda para interromper a demonstração que estiver rodando
+let videoPausado = false;
+let videoTerminou = false;
+let legendaDoVideo = ""; // o que a demonstração está fazendo agora
 
 /* ---------- Salvar e carregar ---------- */
 
@@ -449,7 +524,8 @@ function carregarDados() {
 
 // Sempre que os dados mudam: salva e atualiza a tela
 function salvarDados() {
-  localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(estado));
+  // Durante o tutorial o que está na tela é só exemplo, então nada é gravado
+  if (passoDoTutorial === null) localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(estado));
   atualizarTela();
 }
 
@@ -582,6 +658,7 @@ function atualizarTela() {
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
   atualizarBotaoDeExemplo();
+  atualizarTutorial();
 }
 
 function atualizarResumoEMeta() {
@@ -1743,7 +1820,9 @@ function temExemplo() {
 }
 
 function atualizarBotaoDeExemplo() {
-  pegarElemento("btn-exemplo").textContent = traduzir(temExemplo() ? "removerExemplo" : "carregarExemplo");
+  // Os exemplos agora aparecem no tutorial; o botão só serve para remover os já carregados
+  pegarElemento("btn-exemplo").textContent = traduzir("removerExemplo");
+  pegarElemento("btn-exemplo").hidden = !temExemplo();
 }
 
 function carregarExemplo() {
@@ -1818,6 +1897,242 @@ function removerExemplo() {
     (materia) => !estado.materiasDeExemplo?.includes(materia) || emUso.has(materia)
   );
   delete estado.materiasDeExemplo;
+}
+
+/* ---------- Tutorial ---------- */
+
+// Cada passo tem sua aba e seus textos; o primeiro é a boas-vindas e o último, a despedida
+const PASSOS_DO_TUTORIAL = [
+  ["geral", "tour0"], ["geral", "tour1"], ["foco", "tour2"], ["rotina", "tour3"],
+  ["materias", "tour4"], ["tarefas", "tour5"], ["config", "tour6"], ["materias", "tourVideo"], ["geral", "tour7"],
+];
+
+// Uma cópia vazia do app, mantendo a aparência que você escolheu
+function prepararCopiaVazia() {
+  const { idioma, tema, paleta, fonte, larguraLateral } = estado;
+  estado = { ...criarDadosIniciais(), idioma, tema, paleta, fonte, larguraLateral, guiaDispensado: true };
+  materiasAbertas.clear();
+  sugestao = null;
+}
+
+function prepararDemonstracao() {
+  prepararCopiaVazia();
+  carregarExemplo();
+  const [primeira, segunda] = estado.materias;
+  estado.notas = { [primeira]: { 1: 8, 2: 7 }, [segunda]: { 1: 6.5 } };
+  estado.tarefas.find((tarefa) => tarefa.tipo === "prova").bimestre = 1;
+}
+
+function irParaAba(aba) {
+  window.history.replaceState(null, "", `#${aba}`);
+  mostrarAba();
+}
+
+function mostrarPasso(passo) {
+  pararVideo();
+  passoDoTutorial = passo;
+  const [aba, chave] = PASSOS_DO_TUTORIAL[passo];
+  const ehVideo = chave === "tourVideo";
+  prepararDemonstracao();
+  pegarElemento("tutorial").classList.toggle("modo-video", ehVideo);
+  pegarElemento("player").hidden = !ehVideo;
+
+  irParaAba(aba);
+  atualizarTela();
+  window.scrollTo(0, 0);
+  pegarElemento("tour-proximo").focus();
+  if (ehVideo) rodarVideo();
+}
+
+/* A demonstração: um "vídeo" desenhado numa tela reduzida, sem mexer nos seus dados */
+
+function pararVideo() {
+  rodadaDoVideo++;
+  videoPausado = false;
+  videoTerminou = false;
+  legendaDoVideo = "";
+}
+
+// Espera um tempo, sem contar enquanto está pausado. Se o passo mudou, interrompe tudo
+async function esperar(milissegundos, rodada) {
+  let restante = milissegundos;
+  while (restante > 0 || videoPausado) {
+    await new Promise((resolver) => setTimeout(resolver, 50));
+    if (rodada !== rodadaDoVideo) throw new Error("demonstração interrompida");
+    if (!videoPausado) restante -= 50;
+  }
+}
+
+// O que acontece em cada cena: campo preenchido, botão clicado e o que aparece depois
+function criarCenas() {
+  const [calculo, algoritmos] = [traduzir("exemploMateria1"), traduzir("exemploMateria2")];
+  const conteudo = traduzir("exemploConteudo1");
+  const bimestre = traduzir("nomeBimestre", { n: 1 });
+  return [
+    { aba: "materias", legenda: "videoMateria", campo: traduzir("materia"), botao: traduzir("adicionar"),
+      entradas: [[calculo, calculo], [algoritmos, algoritmos]] },
+    { aba: "materias", legenda: "videoMeta", campo: traduzir("horasPorSemana"), botao: traduzir("salvar"),
+      entradas: [["12", `${traduzir("metaSemanal")}: 12h`]] },
+    { aba: "materias", legenda: "videoConteudo", campo: `${calculo} · ${bimestre}`, botao: traduzir("adicionar"),
+      entradas: [[conteudo, `${conteudo} · ${traduzir("estudarHoje")}`]] },
+    { aba: "rotina", legenda: "videoRotina", campo: traduzir("minutosPorDia"), botao: traduzir("sugerir"),
+      entradas: [["60", [0, 1, 2].map((dia) => `${nomeDoDia(dia)} · ${dia === 1 ? algoritmos : calculo} · 60min`)]] },
+    { aba: "foco", legenda: "videoFoco", relogio: true, botao: traduzir("iniciar") },
+    { aba: "tarefas", legenda: "videoNota", campo: `${calculo} · ${bimestre}`, botao: traduzir("salvar"),
+      entradas: [["8,0", [`${bimestre}: 8,0`, traduzir("totalDePontos", { total: "8,0", alvo: 28 })]]] },
+    { aba: "geral", legenda: "videoResumo", resumo: [
+      [traduzir("hoje"), "25min"], [traduzir("semana"), "25min"], [traduzir("sequencia"), traduzir("umDia")], [traduzir("pendencias"), "0"],
+    ] },
+  ];
+}
+
+function criarBloco(classe, texto = "") {
+  const bloco = criarElemento("div", texto);
+  bloco.className = classe;
+  return bloco;
+}
+
+// Monta a telinha: menu à esquerda, conteúdo à direita e o cursor por cima
+function desenharCena(cena) {
+  const nomes = { geral: "visaoGeral", foco: "foco", rotina: "rotina", materias: "materias", tarefas: "provasENotas" };
+  const menu = criarBloco("mini-menu");
+  menu.append(...Object.entries(nomes).map(([aba, texto]) => criarBloco(aba === cena.aba ? "atual" : "", traduzir(texto))));
+
+  const palco = criarBloco("mini-palco");
+  palco.append(criarBloco("mini-titulo", traduzir(nomes[cena.aba])));
+
+  const partes = { campo: null, botao: null, lista: criarBloco("mini-lista"), relogio: null };
+  if (cena.campo) {
+    partes.campo = criarBloco("mini-campo");
+    palco.append(criarBloco("mini-rotulo", cena.campo), partes.campo);
+  }
+  if (cena.relogio) {
+    partes.relogio = criarBloco("mini-relogio", "00:00");
+    palco.append(partes.relogio);
+  }
+  if (cena.botao) {
+    partes.botao = criarBloco("mini-botao", cena.botao);
+    palco.append(partes.botao);
+  }
+  if (cena.resumo) {
+    partes.lista.className = "mini-resumo";
+    partes.lista.append(...cena.resumo.map(([nome, valor]) => {
+      const cartao = criarBloco("");
+      cartao.append(criarElemento("span", nome), criarElemento("strong", valor));
+      return cartao;
+    }));
+  }
+  palco.append(partes.lista);
+
+  const cursor = pegarElemento("tour-cursor");
+  pegarElemento("tela-video").replaceChildren(menu, palco, cursor);
+  return partes;
+}
+
+async function apontar(elemento, rodada) {
+  const tela = pegarElemento("tela-video").getBoundingClientRect();
+  const lugar = elemento.getBoundingClientRect();
+  const cursor = pegarElemento("tour-cursor");
+  cursor.style.left = `${lugar.left - tela.left + lugar.width / 2}px`;
+  cursor.style.top = `${lugar.top - tela.top + lugar.height / 2}px`;
+  await esperar(900, rodada);
+}
+
+async function clicar(botao, rodada) {
+  await apontar(botao, rodada);
+  botao.className = "mini-botao clicado";
+  await esperar(350, rodada);
+  botao.className = "mini-botao";
+}
+
+async function rodarVideo() {
+  const rodada = rodadaDoVideo;
+  const cenas = criarCenas();
+  const andamento = pegarElemento("andamento-video");
+  andamento.max = cenas.length;
+  andamento.value = 0;
+  try {
+    for (const [indice, cena] of cenas.entries()) {
+      const partes = desenharCena(cena);
+      legendaDoVideo = cena.legenda;
+      atualizarTutorial();
+      await esperar(800, rodada);
+
+      for (const [texto, resultado] of cena.entradas ?? []) {
+        await apontar(partes.campo, rodada);
+        partes.campo.textContent = "";
+        for (const letra of texto) {
+          partes.campo.textContent += letra;
+          await esperar(110, rodada);
+        }
+        await clicar(partes.botao, rodada);
+        partes.campo.textContent = "";
+        partes.lista.append(...[resultado].flat().map((linha) => criarBloco("mini-item", linha)));
+      }
+      if (cena.relogio) {
+        await clicar(partes.botao, rodada);
+        partes.botao.textContent = traduzir("pararSalvar");
+        for (const minutos of ["05:00", "10:00", "15:00", "20:00", "25:00"]) {
+          await esperar(450, rodada);
+          partes.relogio.textContent = minutos;
+        }
+        await clicar(partes.botao, rodada);
+        partes.lista.append(criarBloco("mini-item", `${traduzir("exemploMateria1")} · 25min ${traduzir("cumprido")}`));
+      }
+      await esperar(1600, rodada);
+      andamento.value = indice + 1;
+    }
+    videoTerminou = true;
+    legendaDoVideo = "videoFim";
+    atualizarTutorial();
+  } catch (erro) {
+    if (rodada === rodadaDoVideo) throw erro; // um erro de verdade, e não a troca de passo
+  }
+}
+
+function abrirTutorial() {
+  passoDoTutorial = 0; // antes de tudo, para nada do exemplo ser gravado
+  prepararDemonstracao();
+  pegarElemento("tutorial").showModal();
+  mostrarPasso(0);
+}
+
+function fecharTutorial() {
+  if (passoDoTutorial === null) return;
+  pararVideo();
+  materiasAbertas.clear();
+  sugestao = null;
+  passoDoTutorial = null;
+  pegarElemento("tutorial").close();
+  estado = carregarDados(); // volta aos seus dados
+  estado.tutorialVisto = true;
+  window.history.replaceState(null, "", "#geral");
+  mostrarAba();
+  salvarDados();
+}
+
+function atualizarTutorial() {
+  pegarElemento("btn-tutorial").title = traduzir("reverTutorial");
+  pegarElemento("btn-tutorial").setAttribute("aria-label", traduzir("reverTutorial"));
+  if (passoDoTutorial === null) return;
+
+  const ultimo = passoDoTutorial === PASSOS_DO_TUTORIAL.length - 1;
+  const [, chave] = PASSOS_DO_TUTORIAL[passoDoTutorial];
+  pegarElemento("tour-contador").textContent = traduzir("passoDe", {
+    n: passoDoTutorial + 1, total: PASSOS_DO_TUTORIAL.length,
+  });
+  pegarElemento("tour-titulo").textContent = traduzir(`${chave}Titulo`);
+  pegarElemento("tour-texto").textContent = traduzir(legendaDoVideo || `${chave}Texto`);
+  // A própria tela do vídeo é o botão: o símbolo no meio só aparece quando está parado
+  const botaoDoVideo = pegarElemento("tour-video");
+  const acao = traduzir(videoTerminou ? "verDeNovo" : videoPausado ? "continuar" : "pausar");
+  botaoDoVideo.title = acao;
+  botaoDoVideo.setAttribute("aria-label", acao);
+  botaoDoVideo.classList.toggle("parado", videoPausado || videoTerminou);
+  botaoDoVideo.classList.toggle("fim", videoTerminou);
+  pegarElemento("tour-proximo").textContent = traduzir(ultimo ? "comecarAUsar" : "proximo");
+  pegarElemento("tour-voltar").hidden = passoDoTutorial === 0;
+  pegarElemento("tour-pular").hidden = ultimo;
 }
 
 /* ---------- Backup ---------- */
@@ -2161,6 +2476,20 @@ for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
   };
 }
 
+pegarElemento("btn-tutorial").onclick = abrirTutorial;
+pegarElemento("tour-pular").onclick = fecharTutorial;
+pegarElemento("tour-voltar").onclick = () => mostrarPasso(passoDoTutorial - 1);
+pegarElemento("tour-proximo").onclick = () => {
+  if (passoDoTutorial === PASSOS_DO_TUTORIAL.length - 1) fecharTutorial();
+  else mostrarPasso(passoDoTutorial + 1);
+};
+pegarElemento("tour-video").onclick = () => {
+  if (videoTerminou) return mostrarPasso(passoDoTutorial);
+  videoPausado = !videoPausado;
+  atualizarTutorial();
+};
+pegarElemento("tutorial").onclose = fecharTutorial; // tecla Esc
+
 pegarElemento("btn-baixar-backup").onclick = baixarBackup;
 pegarElemento("btn-restaurar-backup").onclick = () => pegarElemento("arquivo-backup").click();
 pegarElemento("arquivo-backup").onchange = async (evento) => {
@@ -2185,8 +2514,7 @@ for (const botao of document.querySelectorAll("[data-idioma]")) {
 }
 
 pegarElemento("btn-exemplo").onclick = () => {
-  if (temExemplo()) removerExemplo();
-  else carregarExemplo();
+  removerExemplo();
   salvarDados();
 };
 
@@ -2241,6 +2569,7 @@ window.addEventListener("hashchange", mostrarAba);
 
 // Mantém abas abertas sincronizadas para uma não sobrescrever a outra
 window.addEventListener("storage", () => {
+  if (passoDoTutorial !== null) return; // os dados são recarregados ao fechar o tutorial
   estado = carregarDados();
   atualizarTela();
 });
@@ -2299,3 +2628,5 @@ document.addEventListener("visibilitychange", () => {
 });
 verificarPomodoro();
 atualizarTela();
+// Primeira visita: ainda não viu o tutorial e não cadastrou nada
+if (!estado.tutorialVisto && !estado.materias.length && !estado.sessoes.length) abrirTutorial();

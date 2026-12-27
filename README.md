@@ -13,6 +13,7 @@ Aplicação web para organizar a rotina de estudos, pensada para estudantes de E
 - **Tarefas e provas:** prazos e lembretes na visão geral
 - **Notas:** média por matéria e pontos que faltam para a aprovação direta (média 7)
 - **Acompanhamento:** meta semanal, sequência de dias e gráfico dos últimos 7 dias
+- **Tutorial:** boas-vindas com dados de exemplo na primeira visita
 - **Backup:** baixar os dados em um arquivo e restaurar depois
 - **Personalização:** modo claro e escuro, paletas, fontes e idioma (português ou inglês)
 
