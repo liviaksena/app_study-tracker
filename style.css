@@ -843,3 +843,6 @@ li.materia li.nota small { font-size: 0.7rem; }
   :root[data-editando="true"] [data-bloco] { touch-action: none; }
   :root[data-editando="true"] [data-bloco]:focus-visible { outline: 3px solid var(--destaque); }
 }
+
+.importar { margin-top: var(--espaco-m); font-size: var(--texto-p); color: var(--texto-suave); }
+.importar button { color: var(--texto); }

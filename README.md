@@ -14,6 +14,7 @@ Aplicação web para organizar a rotina de estudos, pensada para estudantes de E
 - **Notas:** média por matéria e pontos que faltam para a aprovação direta (média 7)
 - **Acompanhamento:** meta semanal, sequência de dias e gráfico dos últimos 7 dias
 - **Tutorial:** boas-vindas com dados de exemplo na primeira visita
+- **Importação:** matérias, conteúdos e provas a partir de um arquivo CSV
 - **Backup:** baixar os dados em um arquivo e restaurar depois
 - **Personalização:** blocos da tela reorganizáveis, modo claro e escuro, paletas, fontes e idioma (português ou inglês)
 

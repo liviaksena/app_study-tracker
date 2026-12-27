@@ -242,6 +242,14 @@
           <select id="bimestre-atual"></select>
         </label>
         <ul id="lista-materias"></ul>
+        <div class="importar">
+          <p data-texto="dicaImportar">Traga matérias, conteúdos e provas de uma planilha CSV.</p>
+          <div class="botoes-backup">
+            <button id="btn-importar" type="button" data-texto="importarArquivo">Importar de arquivo</button>
+            <button id="btn-modelo" type="button" data-texto="baixarModelo">Baixar modelo</button>
+          </div>
+          <input id="arquivo-csv" type="file" accept=".csv,text/csv" hidden>
+        </div>
       </section>
 
       <section data-bloco="meta">

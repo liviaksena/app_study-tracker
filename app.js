@@ -168,6 +168,19 @@ const TEXTOS = {
     paleta_amarelo: 'Amarelo',
     fonteDoApp: 'Fonte',
     backup: 'Backup dos dados',
+    importarArquivo: 'Importar de arquivo',
+    baixarModelo: 'Baixar modelo',
+    dicaImportar: 'Traga matérias, conteúdos e provas de uma planilha CSV. Nada do que já existe é apagado.',
+    csvSemColuna: 'Falta a coluna materia na primeira linha. Use o modelo.',
+    csvLinha: 'Linha {linha}: {erro}',
+    csvErroMateria: 'nome da matéria vazio ou com mais de 40 letras.',
+    csvErroDuracao: 'duração deve ser anual, 1º semestre ou 2º semestre.',
+    csvErroBimestre: 'bimestre faltando ou fora da duração da matéria.',
+    csvErroConteudo: 'conteúdo com mais de 80 letras.',
+    csvErroData: 'data inválida. Use dia/mês/ano.',
+    csvNadaImportado: 'Nada foi importado. Corrija o arquivo:',
+    csvNadaNovo: 'Tudo o que está no arquivo já existe no app.',
+    csvConfirmar: 'Importar? Matérias novas: {materias}. Conteúdos: {conteudos}. Provas: {provas}.',
     editarTela: 'Organizar os blocos da tela',
     dicaEdicao: 'Arraste os blocos para onde quiser.',
     restaurarPadrao: 'Restaurar padrão',
@@ -408,6 +421,19 @@ const TEXTOS = {
     paleta_amarelo: 'Yellow',
     fonteDoApp: 'Font',
     backup: 'Data backup',
+    importarArquivo: 'Import from file',
+    baixarModelo: 'Download template',
+    dicaImportar: 'Bring subjects, topics and exams from a CSV spreadsheet. Nothing you have is deleted.',
+    csvSemColuna: 'The materia column is missing in the first line. Use the template.',
+    csvLinha: 'Line {linha}: {erro}',
+    csvErroMateria: 'subject name empty or longer than 40 letters.',
+    csvErroDuracao: 'length must be anual, 1º semestre or 2º semestre.',
+    csvErroBimestre: 'term missing or outside the subject length.',
+    csvErroConteudo: 'topic longer than 80 letters.',
+    csvErroData: 'invalid date. Use day/month/year.',
+    csvNadaImportado: 'Nothing was imported. Fix the file:',
+    csvNadaNovo: 'Everything in the file is already in the app.',
+    csvConfirmar: 'Import? New subjects: {materias}. Topics: {conteudos}. Exams: {provas}.',
     editarTela: 'Arrange the blocks on screen',
     dicaEdicao: 'Drag the blocks wherever you like.',
     restaurarPadrao: 'Reset layout',
@@ -2513,6 +2539,146 @@ function alternarEdicao(ligar) {
   atualizarTela();
 }
 
+/* ---------- Importar matérias de um arquivo CSV ---------- */
+
+const MODELO_CSV = [
+  "materia;duracao;bimestre;conteudo;data_prova",
+  "Cálculo II;1º semestre;1;Integrais por partes;15/04/2027",
+  "Cálculo II;1º semestre;1;Séries numéricas;15/04/2027",
+  "Física I;anual;1;Cinemática;",
+].join("\n");
+
+// Aceita ; ou , como separador (depende da planilha) e campos entre aspas
+function lerCSV(texto) {
+  const limpo = texto.replace(/^\uFEFF/, "");
+  const separador = limpo.split("\n")[0].includes(";") ? ";" : ",";
+  const linhas = [[""]];
+  let entreAspas = false;
+  for (let i = 0; i < limpo.length; i++) {
+    const letra = limpo[i];
+    const linha = linhas[linhas.length - 1];
+    if (letra === '"') {
+      if (entreAspas && limpo[i + 1] === '"') linha[linha.length - 1] += limpo[++i];
+      else entreAspas = !entreAspas;
+    } else if (letra === separador && !entreAspas) linha.push("");
+    else if (letra === "\n" && !entreAspas) linhas.push([""]);
+    else if (letra !== "\r") linha[linha.length - 1] += letra;
+  }
+  return linhas.map((linha) => linha.map((campo) => campo.trim()));
+}
+
+const semAcento = (texto) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function lerDuracao(texto) {
+  const valor = semAcento(texto).replace(/[º°.]/g, "").replace(/\s+/g, " ");
+  if (["", "anual", "full year"].includes(valor)) return "anual";
+  if (["1 semestre", "s1"].includes(valor)) return "s1";
+  if (["2 semestre", "s2"].includes(valor)) return "s2";
+  return null;
+}
+
+// "15/04/2027" ou "2027-04-15"; devolve null se a data não existir
+function lerData(texto) {
+  const br = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const iso = br ? `${br[3]}-${br[2].padStart(2, "0")}-${br[1].padStart(2, "0")}` : texto;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const data = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === iso ? iso : null;
+}
+
+// Calcula o que o arquivo acrescentaria, sem mudar nada ainda
+function prepararImportacao(texto) {
+  const [cabecalho, ...linhas] = lerCSV(texto);
+  const nomes = cabecalho.map((nome) => semAcento(nome).replace(/\s+/g, "_"));
+  const coluna = Object.fromEntries(
+    ["materia", "duracao", "bimestre", "conteudo", "data_prova"].map((nome) => [nome, nomes.indexOf(nome)])
+  );
+  if (coluna.materia < 0) return { erros: [traduzir("csvSemColuna")] };
+
+  const novo = { materias: [], duracoes: {}, conteudos: [], provas: [] };
+  const erros = [];
+  const igual = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+  linhas.forEach((linha, indice) => {
+    if (linha.every((campo) => !campo)) return;
+    const campo = (nome) => linha[coluna[nome]] ?? "";
+    const errar = (chave) => erros.push(traduzir("csvLinha", { linha: indice + 2, erro: traduzir(chave) }));
+
+    const nome = campo("materia");
+    if (!nome || nome.length > 40) return errar("csvErroMateria");
+    const duracao = lerDuracao(campo("duracao"));
+    if (!duracao) return errar("csvErroDuracao");
+
+    let materia = [...estado.materias, ...novo.materias].find((m) => igual(m, nome));
+    if (!materia) {
+      materia = nome;
+      novo.materias.push(materia);
+      novo.duracoes[materia] = duracao;
+    }
+
+    const bimestre = Number(campo("bimestre").replace(/\D/g, "")) || undefined;
+    const permitidos = { s1: [1, 2], s2: [3, 4] }[novo.duracoes[materia] ?? duracaoDa(materia)] ?? BIMESTRES;
+    const titulo = campo("conteudo");
+    const escrita = campo("data_prova");
+    if ((campo("bimestre") || titulo || escrita) && !permitidos.includes(bimestre)) return errar("csvErroBimestre");
+    if (titulo.length > 80) return errar("csvErroConteudo");
+    const prazo = escrita ? lerData(escrita) : "";
+    if (prazo === null) return errar("csvErroData");
+
+    const mesmo = (c) => c.materia === materia && c.bimestre === bimestre && igual(c.titulo, titulo);
+    if (titulo && !estado.conteudos.some(mesmo) && !novo.conteudos.some(mesmo)) {
+      novo.conteudos.push({ materia, titulo, bimestre });
+    }
+    // Uma prova que já existe nunca é remarcada pela importação
+    const mesmaProva = (p) => p.materia === materia && p.bimestre === bimestre;
+    if (prazo && !provaDoBimestre(materia, bimestre) && !novo.provas.some(mesmaProva)) {
+      novo.provas.push({ materia, bimestre, prazo });
+    }
+  });
+  return { ...novo, erros };
+}
+
+function importarCSV(texto) {
+  const novo = prepararImportacao(texto);
+  if (novo.erros.length) {
+    return alert(`${traduzir("csvNadaImportado")}\n\n${novo.erros.slice(0, 8).join("\n")}`);
+  }
+  const { materias, conteudos, provas } = novo;
+  if (!materias.length && !conteudos.length && !provas.length) return alert(traduzir("csvNadaNovo"));
+  const resumo = traduzir("csvConfirmar", {
+    materias: materias.length, conteudos: conteudos.length, provas: provas.length,
+  });
+  if (!confirm(resumo)) return;
+
+  estado.materias.push(...materias);
+  Object.assign(estado.duracoes, novo.duracoes);
+  let id = Date.now();
+  for (const conteudo of conteudos) estado.conteudos.push({ id: id++, ...conteudo, estudado: false });
+  for (const prova of provas) {
+    estado.tarefas.push({ id: id++, tipo: "prova", titulo: nomeDoBimestre(prova.bimestre), ...prova, concluida: false });
+  }
+  salvarDados();
+}
+
+// Excel no Windows costuma salvar CSV em outra codificação
+async function lerTextoDoArquivo(arquivo) {
+  const bytes = await arquivo.arrayBuffer();
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+function baixarModelo() {
+  // O \uFEFF no começo faz o Excel mostrar os acentos
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF" + MODELO_CSV], { type: "text/csv" }));
+  link.download = "modelo-disciplinas.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 /* ---------- Backup ---------- */
 
 function atualizarAvisoDeBackup() {
@@ -2878,6 +3044,15 @@ pegarElemento("tour-video").onclick = () => {
   atualizarTutorial();
 };
 pegarElemento("tutorial").onclose = fecharTutorial; // tecla Esc
+
+pegarElemento("btn-modelo").onclick = baixarModelo;
+pegarElemento("btn-importar").onclick = () => pegarElemento("arquivo-csv").click();
+pegarElemento("arquivo-csv").onchange = async (evento) => {
+  const arquivo = evento.target.files[0];
+  if (!arquivo) return;
+  importarCSV(await lerTextoDoArquivo(arquivo));
+  evento.target.value = ""; // permite escolher o mesmo arquivo de novo
+};
 
 pegarElemento("btn-baixar-backup").onclick = baixarBackup;
 pegarElemento("btn-restaurar-backup").onclick = () => pegarElemento("arquivo-backup").click();
