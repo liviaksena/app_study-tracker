@@ -14,6 +14,7 @@
   --rosa: #fbdde6;
   --rosa-forte: #f6c6d5;
   --borda: #ddd7ef;
+  --destaque: #8a76d6; /* contornos e detalhes */
 
   /* Escala de espaços e de textos, para tudo seguir o mesmo ritmo */
   --espaco-p: 0.75rem;
@@ -110,7 +111,7 @@ h2 { margin: 0 0 var(--espaco-m); font-size: var(--texto-titulo); letter-spacing
   cursor: pointer;
 }
 #menu-idioma summary::-webkit-details-marker { display: none; }
-#menu-idioma summary:focus-visible { outline: 3px solid #8a76d6; }
+#menu-idioma summary:focus-visible { outline: 3px solid var(--destaque); }
 #menu-idioma div {
   display: grid;
   gap: 0.4rem;
@@ -174,7 +175,7 @@ nav a {
 }
 nav a:hover { background: var(--lavanda-clara); }
 nav a[aria-current="page"] { background: var(--lavanda); color: var(--texto); }
-nav a:focus-visible { outline: 3px solid #8a76d6; }
+nav a:focus-visible { outline: 3px solid var(--destaque); }
 nav a { position: relative; }
 nav a.rodando::after { content: "●"; position: absolute; top: 0.15rem; right: 0.5rem; color: #d4577c; }
 
@@ -255,7 +256,7 @@ button:hover { background: var(--lavanda-escura); }
 
 /* Contorno visível para quem navega pelo teclado */
 input:focus-visible, select:focus-visible, button:focus-visible {
-  outline: 3px solid #8a76d6;
+  outline: 3px solid var(--destaque);
   outline-offset: 2px;
 }
 
@@ -343,7 +344,7 @@ li {
 li.empilhado { flex-direction: column; align-items: stretch; gap: 0; }
 li.empilhado progress { margin-top: 0.5rem; }
 li label { display: flex; align-items: center; gap: 0.6rem; min-width: 0; overflow-wrap: anywhere; }
-li input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: #8a76d6; }
+li input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--destaque); }
 li.concluida span { text-decoration: line-through; color: var(--texto-suave); }
 #lista-tarefas { margin-top: 0.5rem; }
 
@@ -388,7 +389,7 @@ button.celula[aria-pressed="true"] { background: var(--lavanda); }
 .ponto { display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; }
 .ponto.prova { background: #d4577c; }
 .ponto.tarefa { background: #e08a4f; }
-.ponto.plano { background: #8a76d6; }
+.ponto.plano { background: var(--destaque); }
 .ponto.estudado { background: var(--menta); border: 1px solid var(--texto-suave); }
 .legenda { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: var(--texto-p); color: var(--texto-suave); }
 .legenda .ponto { margin-right: 0.35rem; }
@@ -403,7 +404,7 @@ li.bloco input { width: 5.5rem; }
 fieldset { width: 100%; margin: 0; padding: 0; border: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 legend { margin-bottom: 0.5rem; }
 fieldset label { display: flex; align-items: center; gap: 0.4rem; min-height: 2rem; }
-fieldset input { accent-color: #8a76d6; }
+fieldset input { accent-color: var(--destaque); }
 form label.linha { display: flex; align-items: center; gap: 0.75rem; width: 100%; }
 form label.linha input:not([type="checkbox"]) { flex: 0 0 6rem; }
 #previa { margin-top: 1.25rem; }
@@ -564,4 +565,89 @@ li.vazio strong { color: var(--texto); }
   #aba-rotina > section { grid-column: 1; }
   /* "Minha semana" ocupa a coluna da direita inteira */
   #aba-rotina > section:nth-child(2) { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+/* ---------- Visual de Engenharia de Computação ---------- */
+:root { --fonte-codigo: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+
+/* Trilhas de circuito no fundo: o SVG serve de molde e a cor vem da paleta */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--destaque);
+  opacity: 0.28;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%238a76d6' stroke-width='1.5'%3E%3Cpath d='M0 30h40l20 20h50M140 50h20M0 120h25l15-15h35v-25M100 160v-35l20-20h40M100 0v15l15 15h25'/%3E%3Ccircle cx='114' cy='50' r='4'/%3E%3Ccircle cx='136' cy='50' r='4'/%3E%3Ccircle cx='75' cy='76' r='4'/%3E%3Ccircle cx='144' cy='30' r='4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%238a76d6' stroke-width='1.5'%3E%3Cpath d='M0 30h40l20 20h50M140 50h20M0 120h25l15-15h35v-25M100 160v-35l20-20h40M100 0v15l15 15h25'/%3E%3Ccircle cx='114' cy='50' r='4'/%3E%3Ccircle cx='136' cy='50' r='4'/%3E%3Ccircle cx='75' cy='76' r='4'/%3E%3Ccircle cx='144' cy='30' r='4'/%3E%3C/svg%3E");
+}
+
+h1, h2, .resumo strong, output, #nome-do-mes, button.celula, #saudacao { font-family: var(--fonte-codigo); }
+#saudacao { font-size: var(--texto-p); }
+h1::after { content: "_"; color: var(--lavanda-escura); }
+
+/* Cada cartão tem uma faixa no topo, como a janela de um editor */
+section:not(.resumo) { border-top: 6px solid var(--lavanda); }
+.marca { border-radius: 12px; }
+
+/* ---------- Paletas (escolhidas em Configurações) ---------- */
+/* "lavanda" guarda a cor principal de cada paleta */
+:root[data-paleta="lavanda"] { --destaque: #8a76d6; --fundo: #e6defc; --lavanda: #bba9f4; --lavanda-escura: #a893ee; --lavanda-clara: #e3dafc; --borda: #c9bbf3; }
+:root[data-paleta="menta"] { --destaque: #2f9470; --fundo: #d6f3e7; --lavanda: #9adfc2; --lavanda-escura: #74cfaa; --lavanda-clara: #d3f1e4; --borda: #a9dfc9; }
+:root[data-paleta="azul"] { --destaque: #3579c2; --fundo: #d9ebfc; --lavanda: #a3cdf5; --lavanda-escura: #82baef; --lavanda-clara: #d8eafc; --borda: #aed0f2; }
+:root[data-paleta="rosa"] { --destaque: #c4497b; --fundo: #fce0ea; --lavanda: #f7abc6; --lavanda-escura: #f291b4; --lavanda-clara: #fbdce8; --borda: #f1bacf; }
+:root[data-paleta="pessego"] { --destaque: #c76a2e; --fundo: #ffe6d6; --lavanda: #ffbd94; --lavanda-escura: #fda773; --lavanda-clara: #ffe3d1; --borda: #f7c6a6; }
+:root[data-tema="escuro"][data-paleta="lavanda"] { --destaque: #a58cff; --fundo: #18122e; --lavanda: #6a52c4; --lavanda-escura: #7d65d6; --lavanda-clara: #382c66; --borda: #54449a; --cartao: #261e47; }
+:root[data-tema="escuro"][data-paleta="menta"] { --destaque: #4fd1a5; --fundo: #0c201a; --lavanda: #1f7a5a; --lavanda-escura: #27896a; --lavanda-clara: #1f4a3b; --borda: #2f6d56; --cartao: #15332a; }
+:root[data-tema="escuro"][data-paleta="azul"] { --destaque: #6fb4ff; --fundo: #0d1a2e; --lavanda: #2a68ad; --lavanda-escura: #3778c0; --lavanda-clara: #1f3d66; --borda: #325a91; --cartao: #162a47; }
+:root[data-tema="escuro"][data-paleta="rosa"] { --destaque: #ff85b5; --fundo: #27101b; --lavanda: #a83a6a; --lavanda-escura: #bd4b7c; --lavanda-clara: #5a2641; --borda: #863a61; --cartao: #3d1a2c; }
+:root[data-tema="escuro"][data-paleta="pessego"] { --destaque: #ffa066; --fundo: #24150c; --lavanda: #a65424; --lavanda-escura: #b8612e; --lavanda-clara: #57331d; --borda: #80502f; --cartao: #3a2314; }
+:root[data-paleta]:not([data-tema="escuro"]) { --texto-suave: #565070; }
+.amostra.lavanda { background: #bba9f4; }
+.amostra.menta { background: #9adfc2; }
+.amostra.azul { background: #a3cdf5; }
+.amostra.rosa { background: #f7abc6; }
+.amostra.pessego { background: #ffbd94; }
+
+.paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--espaco-p); }
+.paletas button { display: flex; align-items: center; gap: 0.6rem; background: var(--fundo); border: 2px solid var(--borda); }
+.paletas button:hover { background: var(--lavanda-clara); }
+.paletas button[aria-pressed="true"] { border-color: var(--destaque); background: var(--lavanda-clara); }
+.amostra { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; }
+button.celula[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--destaque); }
+
+/* No celular a engrenagem fica estreita e sem texto visível (o leitor de tela ainda lê) */
+@media (max-width: 36rem) {
+  nav a[data-aba="config"] { flex: 0 0 2.75rem; }
+  nav a[data-aba="config"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Na barra lateral, Configurações fica no rodapé */
+@media (min-width: 48rem) {
+  nav a[data-aba="config"] { margin-top: auto; }
+}
+
+section:not(.resumo) { border-color: var(--borda); border-top-color: var(--lavanda); }
+nav { border: 1px solid var(--borda); }
+
+/* Os blocos do resumo usam dois tons da paleta escolhida, alternados como um xadrez */
+.resumo div { border: 1px solid var(--borda); }
+.resumo div:nth-child(1), .resumo div:nth-child(4) { background: color-mix(in srgb, var(--lavanda) 65%, var(--cartao)); }
+.resumo div:nth-child(2), .resumo div:nth-child(3) { background: color-mix(in srgb, var(--lavanda) 32%, var(--cartao)); }
+.resumo span, .resumo small { color: var(--texto); }
+
+/* ---------- Rosa no escuro: vários tons, dos mais claros aos mais fechados ---------- */
+:root[data-tema="escuro"][data-paleta="rosa"] {
+  h1, h2 { color: #ffc4da; }
+  section:not(.resumo) { border-top-color: #ff9ec4; }
+  nav a[aria-current="page"] { background: #f7abc6; color: #3a1426; }
+  .resumo div:nth-child(1) { background: #fbcfe0; color: #3a1426; }
+  .resumo div:nth-child(2) { background: #a83a6a; color: #fff0f6; }
+  .resumo div:nth-child(3) { background: #733054; color: #fff0f6; }
+  .resumo div:nth-child(4) { background: #f291b8; color: #3a1426; }
+  .resumo span, .resumo small { color: inherit; }
+  progress::-webkit-progress-value { background: #ff9ec4; }
+  progress::-moz-progress-bar { background: #ff9ec4; }
+  .barra { background: linear-gradient(#ffc4da, #c95285); }
 }

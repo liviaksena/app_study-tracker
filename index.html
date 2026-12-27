@@ -22,7 +22,7 @@
 
   <main>
     <header>
-      <div class="marca"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 7 4 3 5v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zm0 0v14"/></svg></div>
+      <div class="marca"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></div>
       <h1 data-texto="titulo">Controle de Estudos</h1>
       <p id="saudacao"></p>
     </header>
@@ -33,6 +33,7 @@
       <a href="#rotina" data-aba="rotina"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-texto="rotina">Rotina</span></a>
       <a href="#materias" data-aba="materias"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 1h12v-3"/></svg><span data-texto="materias">Matérias</span></a>
       <a href="#tarefas" data-aba="tarefas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/></svg><span data-texto="provasENotas">Provas e notas</span></a>
+      <a href="#config" data-aba="config"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span data-texto="configuracoes">Configurações</span></a>
     </nav>
 
     <div class="aba" id="aba-geral">
@@ -193,6 +194,20 @@
         <label><span data-texto="horasPorSemana">Horas por semana</span>
           <input id="meta" type="number" min="1" max="168" step="1">
         </label>
+      </section>
+    </div>
+
+    <div class="aba" id="aba-config" hidden>
+      <section>
+        <h2 data-texto="paletaDeCores">Paleta de cores</h2>
+        <p data-texto="dicaPaleta">Escolha a cor do app. Ela vale no modo claro e no escuro.</p>
+        <div class="paletas">
+          <button type="button" data-escolha-paleta="lavanda"><i class="amostra lavanda"></i><span data-texto="paleta_lavanda">Lavanda</span></button>
+          <button type="button" data-escolha-paleta="menta"><i class="amostra menta"></i><span data-texto="paleta_menta">Menta</span></button>
+          <button type="button" data-escolha-paleta="azul"><i class="amostra azul"></i><span data-texto="paleta_azul">Azul</span></button>
+          <button type="button" data-escolha-paleta="rosa"><i class="amostra rosa"></i><span data-texto="paleta_rosa">Rosa</span></button>
+          <button type="button" data-escolha-paleta="pessego"><i class="amostra pessego"></i><span data-texto="paleta_pessego">Pêssego</span></button>
+        </div>
       </section>
     </div>
   </main>

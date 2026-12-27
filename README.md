@@ -16,10 +16,11 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 ## Funcionalidades
 
 - Modo claro e escuro, escolhido no botão ☀️/🌙
+- 5 paletas de cores, escolhidas em Configurações
 - Modo Pomodoro na aba Foco: 25 minutos de estudo e 5 de pausa
 - Botão para carregar (e depois remover) dados de exemplo
 - Idioma em português (BR) ou inglês, escolhido no botão 🌐
-- Interface em abas: Visão geral, Foco, Rotina, Matérias, e Provas e notas
+- Interface em abas: Visão geral, Foco, Rotina, Matérias, Provas e notas, e Configurações
 - Cadastro e edição de matérias, com o tempo total de cada uma
 - Conteúdos dentro de cada matéria, separados em 4 bimestres, com progresso do bimestre e do ano
 - Matérias anuais ou semestrais, e notas por bimestre com média e quanto falta para passar direto (média 7)

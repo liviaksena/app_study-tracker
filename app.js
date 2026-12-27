@@ -73,13 +73,13 @@ const TEXTOS = {
     materiaExiste: 'Essa matéria já existe.',
     carregarExemplo: 'Carregar dados de exemplo',
     removerExemplo: 'Remover dados de exemplo',
-    exemploMateria1: 'Matemática',
-    exemploMateria2: 'História',
-    exemploMateria3: 'Inglês',
+    exemploMateria1: 'Cálculo',
+    exemploMateria2: 'Algoritmos',
+    exemploMateria3: 'Circuitos',
     exemploTarefa1: 'Lista de exercícios',
-    exemploTarefa2: 'Prova de funções',
+    exemploTarefa2: 'Prova de Cálculo',
     exemploTarefa3: 'Ler o capítulo 4',
-    exemploTarefa4: 'Revisar vocabulário',
+    exemploTarefa4: 'Relatório do laboratório',
     modo: 'Modo do cronômetro',
     modoLivre: 'Cronômetro livre',
     modoPomodoro: 'Pomodoro (25 min + 5 de pausa)',
@@ -101,10 +101,10 @@ const TEXTOS = {
     exConteudo: 'Novo conteúdo',
     conteudoExiste: 'Esse conteúdo já existe nesta matéria.',
     confirmarRemoverConteudo: 'Remover o conteúdo "{titulo}"?',
-    exemploConteudo1: 'Funções',
-    exemploConteudo2: 'Geometria',
-    exemploConteudo3: 'Revolução Industrial',
-    exemploConteudo4: 'Verbos no passado',
+    exemploConteudo1: 'Limites',
+    exemploConteudo2: 'Derivadas',
+    exemploConteudo3: 'Ordenação',
+    exemploConteudo4: 'Lei de Ohm',
     rotina: 'Rotina',
     minhaSemana: 'Minha semana',
     novoBloco: 'Novo bloco',
@@ -135,9 +135,9 @@ const TEXTOS = {
     comecar: 'Começar',
     dispensar: 'Agora não',
     semRotinaHoje: 'Monte sua semana na aba Rotina para saber o que estudar hoje.',
-    bomDia: 'Bom dia! Um passo de cada vez.',
-    boaTarde: 'Boa tarde! Que bom te ver por aqui.',
-    boaNoite: 'Boa noite! Um pouco hoje já conta.',
+    bomDia: 'Bom dia! Iniciando o sistema, um passo de cada vez.',
+    boaTarde: 'Boa tarde! Compilando mais um passo.',
+    boaNoite: 'Boa noite! Um commit de estudo hoje já conta.',
     primeirosPassos: 'Primeiros passos',
     passoMaterias: 'Cadastre suas matérias',
     passoConteudos: 'Adicione os conteúdos',
@@ -157,6 +157,14 @@ const TEXTOS = {
     notas: 'Notas',
     provasENotas: 'Provas e notas',
     provaEm: 'prova em {data}',
+    configuracoes: 'Configurações',
+    paletaDeCores: 'Paleta de cores',
+    dicaPaleta: 'Escolha a cor do app. Ela vale no modo claro e no escuro.',
+    paleta_lavanda: 'Lavanda',
+    paleta_menta: 'Menta',
+    paleta_azul: 'Azul',
+    paleta_rosa: 'Rosa',
+    paleta_pessego: 'Pêssego',
     totalDePontos: 'Total: {total} de {alvo} pontos',
     faltaUm: 'Faltam {pontos} pontos: tire {nota} no bimestre que resta para passar direto.',
     faltamVarios: 'Faltam {pontos} pontos: média {nota} nos {quantos} bimestres que restam para passar direto.',
@@ -238,13 +246,13 @@ const TEXTOS = {
     materiaExiste: 'That subject already exists.',
     carregarExemplo: 'Load example data',
     removerExemplo: 'Remove example data',
-    exemploMateria1: 'Math',
-    exemploMateria2: 'History',
-    exemploMateria3: 'English',
+    exemploMateria1: 'Calculus',
+    exemploMateria2: 'Algorithms',
+    exemploMateria3: 'Circuits',
     exemploTarefa1: 'Exercise list',
-    exemploTarefa2: 'Functions exam',
+    exemploTarefa2: 'Calculus exam',
     exemploTarefa3: 'Read chapter 4',
-    exemploTarefa4: 'Review vocabulary',
+    exemploTarefa4: 'Lab report',
     modo: 'Timer mode',
     modoLivre: 'Free timer',
     modoPomodoro: 'Pomodoro (25 min + 5 min break)',
@@ -266,10 +274,10 @@ const TEXTOS = {
     exConteudo: 'New topic',
     conteudoExiste: 'This topic already exists in this subject.',
     confirmarRemoverConteudo: 'Remove the topic "{titulo}"?',
-    exemploConteudo1: 'Functions',
-    exemploConteudo2: 'Geometry',
-    exemploConteudo3: 'Industrial Revolution',
-    exemploConteudo4: 'Past tense verbs',
+    exemploConteudo1: 'Limits',
+    exemploConteudo2: 'Derivatives',
+    exemploConteudo3: 'Sorting',
+    exemploConteudo4: 'Ohm’s law',
     rotina: 'Routine',
     minhaSemana: 'My week',
     novoBloco: 'New block',
@@ -300,9 +308,9 @@ const TEXTOS = {
     comecar: 'Start',
     dispensar: 'Not now',
     semRotinaHoje: 'Build your week in the Routine tab to know what to study today.',
-    bomDia: 'Good morning! One step at a time.',
-    boaTarde: 'Good afternoon! Good to see you here.',
-    boaNoite: 'Good evening! A little today still counts.',
+    bomDia: 'Good morning! Booting up, one step at a time.',
+    boaTarde: 'Good afternoon! Compiling one more step.',
+    boaNoite: 'Good evening! One study commit today still counts.',
     primeirosPassos: 'First steps',
     passoMaterias: 'Add your subjects',
     passoConteudos: 'Add the topics',
@@ -322,6 +330,14 @@ const TEXTOS = {
     notas: 'Grades',
     provasENotas: 'Exams and grades',
     provaEm: 'exam on {data}',
+    configuracoes: 'Settings',
+    paletaDeCores: 'Color palette',
+    dicaPaleta: 'Pick the app color. It applies to light and dark mode.',
+    paleta_lavanda: 'Lavender',
+    paleta_menta: 'Mint',
+    paleta_azul: 'Blue',
+    paleta_rosa: 'Pink',
+    paleta_pessego: 'Peach',
     totalDePontos: 'Total: {total} of {alvo} points',
     faltaUm: '{pontos} points to go: score {nota} in the remaining term to pass without a final exam.',
     faltamVarios: '{pontos} points to go: average {nota} in the {quantos} remaining terms to pass without a final exam.',
@@ -379,7 +395,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, bimestreAtual: 1, duracoes: {}, notas: {} };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", bimestreAtual: 1, duracoes: {}, notas: {} };
 }
 
 function carregarDados() {
@@ -441,6 +457,10 @@ function temaAtual() {
 function aplicarTema() {
   const escuro = temaAtual() === "escuro";
   document.documentElement.dataset.tema = temaAtual();
+  document.documentElement.dataset.paleta = estado.paleta;
+  for (const botao of document.querySelectorAll("[data-escolha-paleta]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.escolhaPaleta === estado.paleta));
+  }
 
   // O CSS mostra a lua no modo claro e o sol no modo escuro
   const botao = pegarElemento("btn-tema");
@@ -1966,6 +1986,13 @@ function mudarMes(passo) {
 }
 pegarElemento("mes-anterior").onclick = () => mudarMes(-1);
 pegarElemento("mes-seguinte").onclick = () => mudarMes(1);
+
+for (const botao of document.querySelectorAll("[data-escolha-paleta]")) {
+  botao.onclick = () => {
+    estado.paleta = botao.dataset.escolhaPaleta;
+    salvarDados();
+  };
+}
 
 pegarElemento("meta").onchange = (evento) => {
   const horas = Number(evento.target.value);
