@@ -607,6 +607,9 @@ section:not(.resumo) { border-top: 6px solid var(--lavanda); }
 .amostra.azul { background: #a3cdf5; }
 .amostra.rosa { background: #f7abc6; }
 .amostra.pessego { background: #ffbd94; }
+.amostra.amarelo { background: #ffe27a; }
+:root[data-paleta="amarelo"] { --destaque: #a67c00; --fundo: #fff5cc; --lavanda: #ffe27a; --lavanda-escura: #f7d24f; --lavanda-clara: #fff0b8; --borda: #f0dc8f; --cartao: #ffffff; }
+:root[data-tema="escuro"][data-paleta="amarelo"] { --destaque: #ffd452; --fundo: #1f1a08; --lavanda: #7d6310; --lavanda-escura: #917418; --lavanda-clara: #4a3d12; --borda: #6b5a22; --cartao: #322a0e; }
 
 .paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--espaco-p); }
 .paletas button { display: flex; align-items: center; gap: 0.6rem; background: var(--fundo); border: 2px solid var(--borda); }
