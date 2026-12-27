@@ -583,7 +583,7 @@ body::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%238a76d6' stroke-width='1.5'%3E%3Cpath d='M0 30h40l20 20h50M140 50h20M0 120h25l15-15h35v-25M100 160v-35l20-20h40M100 0v15l15 15h25'/%3E%3Ccircle cx='114' cy='50' r='4'/%3E%3Ccircle cx='136' cy='50' r='4'/%3E%3Ccircle cx='75' cy='76' r='4'/%3E%3Ccircle cx='144' cy='30' r='4'/%3E%3C/svg%3E");
 }
 
-h1, h2, .resumo strong, output, #nome-do-mes, button.celula, #saudacao { font-family: var(--fonte-codigo); }
+h1, h2, .resumo strong, output, #nome-do-mes, button.celula, #saudacao { font-family: var(--fonte-titulo, var(--fonte-codigo)); }
 #saudacao { font-size: var(--texto-p); }
 h1::after { content: "_"; color: var(--lavanda-escura); }
 
@@ -636,3 +636,15 @@ nav { border: 1px solid var(--borda); }
 .resumo div:nth-child(1), .resumo div:nth-child(4) { background: color-mix(in srgb, var(--lavanda) 65%, var(--cartao)); }
 .resumo div:nth-child(2), .resumo div:nth-child(3) { background: color-mix(in srgb, var(--lavanda) 32%, var(--cartao)); }
 .resumo span, .resumo small { color: var(--texto); }
+
+/* ---------- Fontes (escolhidas em Configurações) ---------- */
+:root[data-fonte="codigo"] { font-family: system-ui, sans-serif; --fonte-titulo: var(--fonte-codigo); }
+:root[data-fonte="terminal"] { font-family: var(--fonte-codigo); --fonte-titulo: var(--fonte-codigo); }
+:root[data-fonte="moderna"] { font-family: system-ui, sans-serif; --fonte-titulo: system-ui, sans-serif; }
+:root[data-fonte="classica"] { font-family: Georgia, "Liberation Serif", "DejaVu Serif", serif; --fonte-titulo: Georgia, "Liberation Serif", "DejaVu Serif", serif; }
+:root[data-fonte="legivel"] { font-family: Verdana, "DejaVu Sans", sans-serif; --fonte-titulo: Verdana, "DejaVu Sans", sans-serif; }
+.fontes [data-escolha-fonte="codigo"] { font-family: var(--fonte-codigo); justify-content: center; }
+.fontes [data-escolha-fonte="terminal"] { font-family: var(--fonte-codigo); justify-content: center; }
+.fontes [data-escolha-fonte="moderna"] { font-family: system-ui, sans-serif; justify-content: center; }
+.fontes [data-escolha-fonte="classica"] { font-family: Georgia, "Liberation Serif", "DejaVu Serif", serif; justify-content: center; }
+.fontes [data-escolha-fonte="legivel"] { font-family: Verdana, "DejaVu Sans", sans-serif; justify-content: center; }

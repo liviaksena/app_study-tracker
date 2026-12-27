@@ -16,7 +16,7 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 ## Funcionalidades
 
 - Modo claro e escuro, escolhido no botão ☀️/🌙
-- 5 paletas de cores, escolhidas em Configurações
+- 5 paletas de cores e 5 fontes, escolhidas em Configurações
 - Modo Pomodoro na aba Foco: 25 minutos de estudo e 5 de pausa
 - Botão para carregar (e depois remover) dados de exemplo
 - Idioma em português (BR) ou inglês, escolhido no botão 🌐

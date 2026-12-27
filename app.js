@@ -165,6 +165,13 @@ const TEXTOS = {
     paleta_azul: 'Azul',
     paleta_rosa: 'Rosa',
     paleta_pessego: 'Pêssego',
+    fonteDoApp: 'Fonte',
+    dicaFonte: 'Escolha o tipo de letra do app.',
+    fonte_codigo: 'Código',
+    fonte_terminal: 'Terminal',
+    fonte_moderna: 'Moderna',
+    fonte_classica: 'Clássica',
+    fonte_legivel: 'Leitura fácil',
     totalDePontos: 'Total: {total} de {alvo} pontos',
     faltaUm: 'Faltam {pontos} pontos: tire {nota} no bimestre que resta para passar direto.',
     faltamVarios: 'Faltam {pontos} pontos: média {nota} nos {quantos} bimestres que restam para passar direto.',
@@ -338,6 +345,13 @@ const TEXTOS = {
     paleta_azul: 'Blue',
     paleta_rosa: 'Pink',
     paleta_pessego: 'Peach',
+    fonteDoApp: 'Font',
+    dicaFonte: 'Pick the app typeface.',
+    fonte_codigo: 'Code',
+    fonte_terminal: 'Terminal',
+    fonte_moderna: 'Modern',
+    fonte_classica: 'Classic',
+    fonte_legivel: 'Easy reading',
     totalDePontos: 'Total: {total} of {alvo} points',
     faltaUm: '{pontos} points to go: score {nota} in the remaining term to pass without a final exam.',
     faltamVarios: '{pontos} points to go: average {nota} in the {quantos} remaining terms to pass without a final exam.',
@@ -395,7 +409,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", bimestreAtual: 1, duracoes: {}, notas: {} };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", bimestreAtual: 1, duracoes: {}, notas: {} };
 }
 
 function carregarDados() {
@@ -458,6 +472,10 @@ function aplicarTema() {
   const escuro = temaAtual() === "escuro";
   document.documentElement.dataset.tema = temaAtual();
   document.documentElement.dataset.paleta = estado.paleta;
+  document.documentElement.dataset.fonte = estado.fonte;
+  for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.escolhaFonte === estado.fonte));
+  }
   for (const botao of document.querySelectorAll("[data-escolha-paleta]")) {
     botao.setAttribute("aria-pressed", String(botao.dataset.escolhaPaleta === estado.paleta));
   }
@@ -1990,6 +2008,13 @@ pegarElemento("mes-seguinte").onclick = () => mudarMes(1);
 for (const botao of document.querySelectorAll("[data-escolha-paleta]")) {
   botao.onclick = () => {
     estado.paleta = botao.dataset.escolhaPaleta;
+    salvarDados();
+  };
+}
+
+for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
+  botao.onclick = () => {
+    estado.fonte = botao.dataset.escolhaFonte;
     salvarDados();
   };
 }
