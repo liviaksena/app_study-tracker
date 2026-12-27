@@ -169,6 +169,13 @@ const TEXTOS = {
     fonteDoApp: 'Fonte',
     backup: 'Backup dos dados',
     importarArquivo: 'Importar de arquivo',
+    tituloIA: 'Usar uma IA para preencher',
+    dicaIA: 'Envie o plano de ensino a um assistente junto com estas instruções e importe o arquivo que ele gerar. Confira datas e conteúdos antes.',
+    copiarPrompt: 'Copiar instruções',
+    baixarSkill: 'Baixar skill do Claude',
+    instrucoesCopiadas: 'Instruções copiadas. Cole no assistente junto com o seu material.',
+    copieManualmente: 'Copie o texto abaixo:',
+    ondeSkill: 'A skill vai na pasta .claude/skills/gerar-csv-estudos/ do seu usuário.',
     baixarModelo: 'Baixar modelo',
     dicaImportar: 'Traga matérias, conteúdos e provas de uma planilha CSV. Nada do que já existe é apagado.',
     csvSemColuna: 'Falta a coluna materia na primeira linha. Use o modelo.',
@@ -422,6 +429,13 @@ const TEXTOS = {
     fonteDoApp: 'Font',
     backup: 'Data backup',
     importarArquivo: 'Import from file',
+    tituloIA: 'Let an AI fill it in',
+    dicaIA: 'Send your syllabus to an assistant with these instructions and import the file it creates. Check dates and topics first.',
+    copiarPrompt: 'Copy instructions',
+    baixarSkill: 'Download Claude skill',
+    instrucoesCopiadas: 'Instructions copied. Paste them into the assistant with your material.',
+    copieManualmente: 'Copy the text below:',
+    ondeSkill: 'The skill goes in the .claude/skills/gerar-csv-estudos/ folder of your user.',
     baixarModelo: 'Download template',
     dicaImportar: 'Bring subjects, topics and exams from a CSV spreadsheet. Nothing you have is deleted.',
     csvSemColuna: 'The materia column is missing in the first line. Use the template.',
@@ -2679,6 +2693,55 @@ function baixarModelo() {
   URL.revokeObjectURL(link.href);
 }
 
+/* ---------- Instruções para uma IA gerar o CSV ---------- */
+
+// O mesmo texto serve para copiar como prompt e para baixar como skill
+const INSTRUCOES_PARA_IA = `Transforme o material que eu enviar (plano de ensino, calendário, foto ou texto) em um arquivo CSV para o app Controle de Estudos.
+
+Formato:
+- Primeira linha, exatamente: materia;duracao;bimestre;conteudo;data_prova
+- Uma linha para cada conteúdo, separando as colunas com ponto e vírgula.
+- materia: nome da disciplina, com no máximo 40 caracteres.
+- duracao: anual, 1º semestre (bimestres 1 e 2) ou 2º semestre (bimestres 3 e 4).
+- bimestre: um número de 1 a 4.
+- conteudo: um tópico curto, com no máximo 80 caracteres.
+- data_prova: dia/mês/ano da prova daquele bimestre, como 15/04/2027.
+- Se um campo tiver ponto e vírgula ou aspas, coloque-o entre aspas.
+
+Regras:
+- Não invente nada. Se uma data ou um conteúdo não estiver no material, deixe o campo vazio.
+- Se não souber o bimestre ou a duração de uma matéria, pergunte antes de gerar.
+- Entregue o CSV em um bloco de código (ou como arquivo disciplinas.csv).
+- Depois do CSV, liste o que ficou vazio ou duvidoso para eu conferir.
+`;
+
+const SKILL_PARA_IA = `---
+name: gerar-csv-estudos
+description: Gera o arquivo CSV de matérias, conteúdos e provas para o app Controle de Estudos. Use quando pedirem para preparar um plano de ensino, calendário ou lista de disciplinas para o app de estudos.
+---
+
+# Gerar CSV para o Controle de Estudos
+
+${INSTRUCOES_PARA_IA}`;
+
+async function copiarInstrucoes() {
+  try {
+    await navigator.clipboard.writeText(INSTRUCOES_PARA_IA);
+    alert(traduzir("instrucoesCopiadas"));
+  } catch {
+    // Sem permissão para copiar: mostra o texto já selecionável
+    window.prompt(traduzir("copieManualmente"), INSTRUCOES_PARA_IA);
+  }
+}
+
+function baixarSkill() {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([SKILL_PARA_IA], { type: "text/markdown" }));
+  link.download = "SKILL.md";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 /* ---------- Backup ---------- */
 
 function atualizarAvisoDeBackup() {
@@ -3046,6 +3109,8 @@ pegarElemento("tour-video").onclick = () => {
 pegarElemento("tutorial").onclose = fecharTutorial; // tecla Esc
 
 pegarElemento("btn-modelo").onclick = baixarModelo;
+pegarElemento("btn-copiar-prompt").onclick = copiarInstrucoes;
+pegarElemento("btn-baixar-skill").onclick = baixarSkill;
 pegarElemento("btn-importar").onclick = () => pegarElemento("arquivo-csv").click();
 pegarElemento("arquivo-csv").onchange = async (evento) => {
   const arquivo = evento.target.files[0];

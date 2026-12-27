@@ -846,3 +846,5 @@ li.materia li.nota small { font-size: 0.7rem; }
 
 .importar { margin-top: var(--espaco-m); font-size: var(--texto-p); color: var(--texto-suave); }
 .importar button { color: var(--texto); }
+.importar details { margin-top: var(--espaco-m); }
+.importar summary { cursor: pointer; font-weight: 600; color: var(--texto); }

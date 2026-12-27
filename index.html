@@ -249,6 +249,15 @@
             <button id="btn-modelo" type="button" data-texto="baixarModelo">Baixar modelo</button>
           </div>
           <input id="arquivo-csv" type="file" accept=".csv,text/csv" hidden>
+          <details>
+            <summary data-texto="tituloIA">Usar uma IA para preencher</summary>
+            <p data-texto="dicaIA">Envie o plano de ensino a um assistente junto com estas instruções.</p>
+            <div class="botoes-backup">
+              <button id="btn-copiar-prompt" type="button" data-texto="copiarPrompt">Copiar instruções</button>
+              <button id="btn-baixar-skill" type="button" data-texto="baixarSkill">Baixar skill do Claude</button>
+            </div>
+            <p data-texto="ondeSkill">A skill vai na pasta .claude/skills/gerar-csv-estudos/ do seu usuário.</p>
+          </details>
         </div>
       </section>
 
