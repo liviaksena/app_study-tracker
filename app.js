@@ -2231,7 +2231,7 @@ function ligarPuxador() {
   };
   puxador.onpointermove = (evento) => {
     if (largura === null) return;
-    largura = ajustarLargura(evento.clientX);
+    largura = ajustarLargura(evento.clientX - 12); // a barra começa a 12 px da borda
     aplicarLargura(largura);
   };
   puxador.onpointerup = puxador.onpointercancel = () => {

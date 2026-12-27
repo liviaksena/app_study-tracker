@@ -769,3 +769,12 @@ li.materia li.nota small { font-size: 0.7rem; }
 #tutorial #tour-video.parado { background: rgba(30, 25, 50, 0.25); }
 #tour-video.parado:not(.fim) .tocar, #tour-video.fim .repetir { display: block; }
 #tour-video .repetir { fill: none; stroke: #3f3a52; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Barra lateral flutuante ---------- */
+@media (min-width: 48rem) {
+  body { padding-left: calc(var(--largura-lateral, 13rem) + 1.75rem); }
+  nav { top: 0.75rem; bottom: 0.75rem; left: 0.75rem; padding: 0.75rem 0.6rem; border-radius: 26px; box-shadow: 0 12px 32px color-mix(in srgb, var(--destaque) 24%, transparent); }
+  nav a { border-radius: 99px; }
+  nav a[aria-current="page"] { background: var(--lavanda); box-shadow: 0 4px 12px color-mix(in srgb, var(--destaque) 25%, transparent); }
+  #puxador { left: calc(var(--largura-lateral, 13rem) + 0.75rem); }
+}
