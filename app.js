@@ -167,6 +167,7 @@ const TEXTOS = {
     paleta_pessego: 'Pêssego',
     fonteDoApp: 'Fonte',
     backup: 'Backup dos dados',
+    ajustarLateral: 'Arraste para mudar a largura da barra lateral. Dois cliques voltam ao normal.',
     dicaBackup: 'Seus dados ficam só neste navegador. Baixe uma cópia de vez em quando e guarde em um lugar seguro.',
     baixarBackup: 'Baixar backup',
     restaurarBackup: 'Restaurar de um arquivo',
@@ -357,6 +358,7 @@ const TEXTOS = {
     paleta_pessego: 'Peach',
     fonteDoApp: 'Font',
     backup: 'Data backup',
+    ajustarLateral: 'Drag to resize the sidebar. Double-click to reset.',
     dicaBackup: 'Your data stays only in this browser. Download a copy now and then and keep it somewhere safe.',
     baixarBackup: 'Download backup',
     restaurarBackup: 'Restore from a file',
@@ -573,6 +575,7 @@ function atualizarTela() {
   atualizarCalendario();
   atualizarNotas();
   atualizarAvisoDeBackup();
+  atualizarBarraLateral();
   caixasDeDias.forEach(({ rotulo }, dia) => (rotulo.children[1].textContent = nomeDoDia(dia)));
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
@@ -1869,6 +1872,68 @@ function restaurarBackup(texto) {
   alert(traduzir("backupRestaurado"));
 }
 
+/* ---------- Largura da barra lateral ---------- */
+
+const LARGURA_PADRAO = 208; // em pixels
+const LARGURA_SO_ICONES = 72;
+const LARGURA_MAXIMA = 320;
+
+// Abaixo de 150 px os nomes não cabem, então a barra mostra só os ícones
+function ajustarLargura(pixels) {
+  if (pixels < 150) return LARGURA_SO_ICONES;
+  return Math.min(LARGURA_MAXIMA, Math.round(pixels));
+}
+
+function aplicarLargura(largura) {
+  const raiz = document.documentElement;
+  raiz.style.setProperty("--largura-lateral", `${largura}px`);
+  raiz.dataset.lateral = largura === LARGURA_SO_ICONES ? "icones" : "completa";
+  pegarElemento("puxador").setAttribute("aria-valuenow", largura);
+}
+
+function atualizarBarraLateral() {
+  aplicarLargura(estado.larguraLateral ?? LARGURA_PADRAO);
+  const puxador = pegarElemento("puxador");
+  puxador.title = traduzir("ajustarLateral");
+  puxador.setAttribute("aria-label", traduzir("ajustarLateral"));
+}
+
+function salvarLargura(largura) {
+  estado.larguraLateral = ajustarLargura(largura);
+  salvarDados();
+}
+
+function ligarPuxador() {
+  const puxador = pegarElemento("puxador");
+  let largura = null; // só tem valor enquanto você está arrastando
+
+  puxador.onpointerdown = (evento) => {
+    evento.preventDefault(); // evita selecionar o texto da página
+    puxador.setPointerCapture(evento.pointerId); // continua recebendo o movimento fora do botão
+    largura = estado.larguraLateral ?? LARGURA_PADRAO;
+  };
+  puxador.onpointermove = (evento) => {
+    if (largura === null) return;
+    largura = ajustarLargura(evento.clientX);
+    aplicarLargura(largura);
+  };
+  puxador.onpointerup = puxador.onpointercancel = () => {
+    if (largura === null) return;
+    const final = largura;
+    largura = null;
+    salvarLargura(final);
+  };
+  puxador.ondblclick = () => salvarLargura(LARGURA_PADRAO);
+  // Também funciona pelo teclado, com as setas
+  puxador.onkeydown = (evento) => {
+    const passo = { ArrowLeft: -16, ArrowRight: 16 }[evento.key];
+    if (!passo) return;
+    evento.preventDefault();
+    const atual = estado.larguraLateral ?? LARGURA_PADRAO;
+    salvarLargura(atual === LARGURA_SO_ICONES && passo > 0 ? 150 : atual + passo);
+  };
+}
+
 /* ---------- Abas ---------- */
 
 // A aba aberta fica no fim do endereço (ex.: index.html#tarefas),
@@ -2221,6 +2286,7 @@ if (window.location.protocol?.startsWith("http")) {
 /* ---------- Início do app ---------- */
 
 setInterval(tique, 1000);
+ligarPuxador();
 mostrarAba();
 
 // Se a página ficar aberta de um dia para o outro, atualiza "hoje" ao voltar para ela

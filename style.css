@@ -667,3 +667,36 @@ li.materia li.nota input { width: 100%; }
 li.materia li.nota small { font-size: 0.7rem; }
 
 .botoes-backup { display: flex; flex-wrap: wrap; gap: var(--espaco-p); }
+
+/* ---------- Puxador que muda a largura da barra lateral ---------- */
+#puxador { display: none; }
+
+@media (min-width: 48rem) {
+  body { padding-left: calc(var(--largura-lateral, 13rem) + 1rem); }
+  nav { width: var(--largura-lateral, 13rem); }
+
+  #puxador {
+    position: fixed;
+    top: 50%;
+    left: var(--largura-lateral, 13rem);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 3rem;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--borda);
+    border-radius: 99px;
+    background: var(--cartao);
+    box-shadow: var(--sombra);
+    cursor: ew-resize;
+    touch-action: none; /* no toque, arrastar não rola a página */
+  }
+  #puxador:hover { background: var(--lavanda-clara); }
+  #puxador .icone { width: 1.1rem; height: 1.1rem; }
+
+  /* Barra estreita: só os ícones (o leitor de tela ainda lê os nomes) */
+  :root[data-lateral="icones"] nav a { justify-content: center; padding-left: 0; padding-right: 0; }
+  :root[data-lateral="icones"] nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
