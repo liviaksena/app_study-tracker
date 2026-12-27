@@ -659,3 +659,11 @@ nav { border: 1px solid var(--borda); }
     column-gap: var(--espaco-m);
   }
 }
+
+/* ---------- Notas: um bimestre por coluna, como num boletim ---------- */
+li.materia ul:has(> li.nota) { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: 0.5rem; }
+li.materia li.nota { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 0.4rem; padding: 0.6rem 0.4rem; text-align: center; }
+li.materia li.nota span { flex: none; font-size: var(--texto-p); }
+li.materia li.nota progress { flex: none; width: 100%; }
+li.materia li.nota input { width: 100%; }
+li.materia li.nota small { font-size: 0.7rem; }
