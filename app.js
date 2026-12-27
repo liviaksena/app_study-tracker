@@ -170,6 +170,13 @@ const TEXTOS = {
     paleta_pessego: 'Pêssego',
     paleta_amarelo: 'Amarelo',
     fonteDoApp: 'Fonte',
+    fundoDoApp: 'Fundo',
+    dicaFundo: 'Escolha o desenho que fica atrás dos blocos.',
+    fundo_liso: 'Liso',
+    fundo_circuitos: 'Circuitos',
+    fundo_pontos: 'Pontos',
+    fundo_quadriculado: 'Quadriculado',
+    fundo_engenharia: 'Engenharia',
     backup: 'Backup dos dados',
     importarArquivo: 'Importar de arquivo',
     tituloIA: 'Usar uma IA para preencher',
@@ -449,6 +456,13 @@ const TEXTOS = {
     paleta_pessego: 'Peach',
     paleta_amarelo: 'Yellow',
     fonteDoApp: 'Font',
+    fundoDoApp: 'Background',
+    dicaFundo: 'Choose the drawing behind the blocks.',
+    fundo_liso: 'Plain',
+    fundo_circuitos: 'Circuits',
+    fundo_pontos: 'Dots',
+    fundo_quadriculado: 'Grid',
+    fundo_engenharia: 'Engineering',
     backup: 'Data backup',
     importarArquivo: 'Import from file',
     tituloIA: 'Let an AI fill it in',
@@ -613,7 +627,7 @@ let legendaDoVideo = ""; // o que a demonstração está fazendo agora
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", bimestreAtual: 1, duracoes: {}, notas: {} };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", fundo: "circuitos", bimestreAtual: 1, duracoes: {}, notas: {} };
 }
 
 function carregarDados() {
@@ -678,6 +692,10 @@ function aplicarTema() {
   document.documentElement.dataset.tema = temaAtual();
   document.documentElement.dataset.paleta = estado.paleta;
   document.documentElement.dataset.fonte = estado.fonte;
+  document.documentElement.dataset.fundo = estado.fundo;
+  for (const botao of document.querySelectorAll("[data-escolha-fundo]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.escolhaFundo === estado.fundo));
+  }
   for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
     botao.setAttribute("aria-pressed", String(botao.dataset.escolhaFonte === estado.fonte));
   }
@@ -3166,6 +3184,13 @@ for (const botao of document.querySelectorAll("[data-escolha-paleta]")) {
 for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
   botao.onclick = () => {
     estado.fonte = botao.dataset.escolhaFonte;
+    salvarDados();
+  };
+}
+
+for (const botao of document.querySelectorAll("[data-escolha-fundo]")) {
+  botao.onclick = () => {
+    estado.fundo = botao.dataset.escolhaFundo;
     salvarDados();
   };
 }

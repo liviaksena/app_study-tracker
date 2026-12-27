@@ -568,7 +568,18 @@ li.vazio strong { color: var(--texto); }
 /* ---------- Visual de Engenharia de Computação ---------- */
 :root { --fonte-codigo: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
 
-/* Trilhas de circuito no fundo: o SVG serve de molde e a cor vem da paleta */
+/* Padrão do fundo (escolhido em Configurações): o SVG serve de molde e a cor vem da paleta */
+:root {
+  --molde-circuitos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%238a76d6' stroke-width='1.5'%3E%3Cpath d='M0 30h40l20 20h50M140 50h20M0 120h25l15-15h35v-25M100 160v-35l20-20h40M100 0v15l15 15h25'/%3E%3Ccircle cx='114' cy='50' r='4'/%3E%3Ccircle cx='136' cy='50' r='4'/%3E%3Ccircle cx='75' cy='76' r='4'/%3E%3Ccircle cx='144' cy='30' r='4'/%3E%3C/svg%3E");
+  --molde-pontos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
+  --molde-quadriculado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+  --molde-engenharia: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%2815 15%29'%3E%3Cg transform='translate%2814 14%29'%3E%3Crect x='8' y='8' width='28' height='28' rx='4'/%3E%3Crect x='17' y='17' width='10' height='10'/%3E%3Cpath d='M14 8V1M22 8V1M30 8V1M14 43v-7M22 43v-7M30 43v-7M8 14H1M8 22H1M8 30H1M43 14h-7M43 22h-7M43 30h-7'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28134 30%29'%3E%3Cpath d='M100 24L86 36l14 12M128 24l14 12-14 12M119 20l-10 32'/%3E%3C/g%3E%3Cg transform='translate%28-26 124%29'%3E%3Cg transform='translate%28198 38%29'%3E%3Ccircle r='15'/%3E%3Ccircle r='5'/%3E%3Cpath d='M0-15v-7M0 15v7M-15 0h-7M15 0h7M-11-11l-5-5M11 11l5 5M-11 11l-5 5M11-11l5-5'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28190 86%29'%3E%3Cpath d='M122 132h12M124 138h8M128 84a18 18 0 0 0-11 32c3 3 4 5 4 9h14c0-4 1-6 4-9a18 18 0 0 0-11-32z'/%3E%3C/g%3E%3Cg transform='translate%28-130 150%29'%3E%3Cg transform='translate%28170 90%29'%3E%3Crect width='54' height='36' rx='4'/%3E%3Cpath d='M19 46h16M27 36v10M9 11l7 6-7 6M22 25h12'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate%28206 202%29'%3E%3Cpath d='M14 108h12l5-10 9 20 9-20 9 20 9-20 5 10h12'/%3E%3C/g%3E%3C/svg%3E");
+  --molde: var(--molde-circuitos);
+}
+:root[data-fundo="pontos"] { --molde: var(--molde-pontos); }
+:root[data-fundo="quadriculado"] { --molde: var(--molde-quadriculado); }
+:root[data-fundo="engenharia"] { --molde: var(--molde-engenharia); }
+:root[data-fundo="liso"] body::before { display: none; }
 body::before {
   content: "";
   position: fixed;
@@ -577,8 +588,8 @@ body::before {
   pointer-events: none;
   background: var(--destaque);
   opacity: 0.28;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%238a76d6' stroke-width='1.5'%3E%3Cpath d='M0 30h40l20 20h50M140 50h20M0 120h25l15-15h35v-25M100 160v-35l20-20h40M100 0v15l15 15h25'/%3E%3Ccircle cx='114' cy='50' r='4'/%3E%3Ccircle cx='136' cy='50' r='4'/%3E%3Ccircle cx='75' cy='76' r='4'/%3E%3Ccircle cx='144' cy='30' r='4'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%238a76d6' stroke-width='1.5'%3E%3Cpath d='M0 30h40l20 20h50M140 50h20M0 120h25l15-15h35v-25M100 160v-35l20-20h40M100 0v15l15 15h25'/%3E%3Ccircle cx='114' cy='50' r='4'/%3E%3Ccircle cx='136' cy='50' r='4'/%3E%3Ccircle cx='75' cy='76' r='4'/%3E%3Ccircle cx='144' cy='30' r='4'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--molde);
+  mask-image: var(--molde);
 }
 
 h1, h2, .resumo strong, output, #nome-do-mes, button.celula, #saudacao { font-family: var(--fonte-titulo, var(--fonte-codigo)); }
@@ -895,3 +906,12 @@ li.materia li.nota small { font-size: 0.7rem; }
 /* com a edição ligada, o lápis não sai */
 #lista-opcoes[hidden] > #btn-editar-tela[aria-pressed="true"] { opacity: 1; translate: none; scale: none; visibility: visible; }
 @media (prefers-reduced-motion: reduce) { #lista-opcoes > * { transition: none !important; } }
+
+/* amostra de cada fundo dentro do botão */
+.amostra-fundo { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 8px; background: var(--destaque); -webkit-mask-size: 4rem; mask-size: 4rem; }
+[data-escolha-fundo="liso"] .amostra-fundo { opacity: 0.25; }
+[data-escolha-fundo="circuitos"] .amostra-fundo { -webkit-mask-image: var(--molde-circuitos); mask-image: var(--molde-circuitos); }
+[data-escolha-fundo="pontos"] .amostra-fundo { -webkit-mask-image: var(--molde-pontos); mask-image: var(--molde-pontos); -webkit-mask-size: 0.75rem; mask-size: 0.75rem; }
+[data-escolha-fundo="quadriculado"] .amostra-fundo { -webkit-mask-image: var(--molde-quadriculado); mask-image: var(--molde-quadriculado); -webkit-mask-size: 0.75rem; mask-size: 0.75rem; }
+[data-escolha-fundo="engenharia"] .amostra-fundo { -webkit-mask-image: var(--molde-engenharia); mask-image: var(--molde-engenharia); -webkit-mask-size: 11rem; mask-size: 11rem; }
+[data-bloco="fundo"] .paletas { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
