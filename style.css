@@ -848,3 +848,50 @@ li.materia li.nota small { font-size: 0.7rem; }
 .importar button { color: var(--texto); }
 .importar details { margin-top: var(--espaco-m); }
 .importar summary { cursor: pointer; font-weight: 600; color: var(--texto); }
+
+/* ---------- Três pontinhos: agrupam edição, tema e idioma ---------- */
+#opcoes { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 3; display: flex; align-items: flex-start; gap: 0.5rem; }
+#lista-opcoes { display: flex; align-items: flex-start; gap: 0.5rem; }
+#lista-opcoes[hidden] { display: none; }
+#btn-opcoes { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: var(--cartao); box-shadow: var(--sombra); }
+#btn-opcoes .icone { stroke-width: 3; }
+#btn-opcoes:hover, #btn-opcoes[aria-expanded="true"] { background: var(--lavanda-clara); }
+/* dentro do grupo, os três ficam lado a lado em vez de cada um no seu canto */
+#opcoes #btn-editar-tela, #opcoes #btn-tema { position: static; }
+#opcoes #menu-idioma { position: relative; top: auto; right: auto; width: 3rem; height: 3rem; }
+#opcoes #menu-idioma > div { position: absolute; top: 3rem; right: 0; width: max-content; }
+/* tema e idioma com a mesma borda do botão de edição */
+#opcoes #btn-tema, #opcoes #menu-idioma > summary { border: 2px solid var(--borda); }
+/* o grupo abre na vertical, abaixo dos três pontinhos; os idiomas abrem para o lado */
+#opcoes, #lista-opcoes { flex-direction: column; align-items: center; }
+#opcoes #menu-idioma > div { top: 0; right: 3.5rem; }
+/* três pontinhos maiores, na cor da paleta */
+#btn-opcoes { border: 2px solid var(--destaque); color: #6f5fb8; color: color-mix(in srgb, var(--destaque) 80%, #000); }
+:root[data-tema="escuro"] #btn-opcoes { color: var(--destaque); }
+#btn-opcoes .icone { width: 1.75rem; height: 1.75rem; stroke: none; fill: currentColor; }
+/* o menu de tema segue o padrão do menu de idioma */
+#opcoes #btn-tema { position: static; border: 2px solid var(--borda); list-style: none; cursor: pointer; }
+#btn-tema::-webkit-details-marker { display: none; }
+#btn-tema:focus-visible { outline: 3px solid var(--destaque); }
+#menu-tema { position: relative; width: 3rem; height: 3rem; }
+#menu-tema > div { position: absolute; top: 0; right: 3.5rem; display: grid; gap: 0.4rem; width: max-content; padding: 0.5rem; background: var(--cartao); border-radius: var(--raio-pequeno); box-shadow: var(--sombra); }
+#menu-tema button { background: none; }
+#menu-tema button[aria-pressed="true"] { background: var(--lavanda); }
+/* durante a edição, o lápis fica à vista com o aviso ao lado, mesmo com o grupo fechado */
+#opcoes #btn-editar-tela { position: relative; inset: auto; }
+#rotulo-edicao { display: none; position: absolute; right: 3.5rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--cartao); box-shadow: var(--sombra); color: var(--texto); font: inherit; font-weight: 600; white-space: nowrap; }
+#btn-editar-tela[aria-pressed="true"] #rotulo-edicao { display: block; }
+
+/* movimento ao abrir e fechar: os ícones descem um depois do outro e sobem na ordem inversa */
+#opcoes, #lista-opcoes { pointer-events: none; }
+#btn-opcoes, #lista-opcoes > * { pointer-events: auto; }
+#lista-opcoes > * { transition: opacity 0.25s ease, translate 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), scale 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s; transition-delay: var(--atraso, 0s); }
+#lista-opcoes > :nth-child(2) { --atraso: 0.06s; }
+#lista-opcoes > :nth-child(3) { --atraso: 0.12s; }
+#lista-opcoes[hidden] { display: flex; }
+#lista-opcoes[hidden] > * { opacity: 0; translate: 0 -1.5rem; scale: 0.5; visibility: hidden; transition: opacity 0.2s ease, translate 0.25s ease-in, scale 0.25s ease-in, visibility 0s 0.25s; transition-delay: var(--atraso-saida, 0s), var(--atraso-saida, 0s), var(--atraso-saida, 0s), calc(var(--atraso-saida, 0s) + 0.25s); }
+#lista-opcoes > :nth-child(1) { --atraso-saida: 0.1s; }
+#lista-opcoes > :nth-child(2) { --atraso-saida: 0.05s; }
+/* com a edição ligada, o lápis não sai */
+#lista-opcoes[hidden] > #btn-editar-tela[aria-pressed="true"] { opacity: 1; translate: none; scale: none; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { #lista-opcoes > * { transition: none !important; } }

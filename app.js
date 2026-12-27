@@ -53,6 +53,11 @@ const TEXTOS = {
     metaSemanal: 'Meta semanal',
     horasPorSemana: 'Horas por semana',
     idioma: 'Idioma',
+    opcoes: 'Opções',
+    tema: 'Tema',
+    modoClaro: 'Modo claro',
+    modoEdicao: 'Modo edição',
+    modoEscuro: 'Modo escuro',
     remover: 'Remover',
     metaTexto: '{porcentagem}% da meta de {meta}h',
     umDia: '1 dia',
@@ -90,8 +95,6 @@ const TEXTOS = {
     nadaAinda: 'Nada por aqui ainda',
     semMaterias: 'Cadastre sua primeira matéria no campo acima.',
     semEstudo: 'Comece um cronômetro na aba Foco e seu gráfico aparece aqui.',
-    ativarEscuro: 'Ativar modo escuro',
-    ativarClaro: 'Ativar modo claro',
     versaoNova: 'Há uma versão nova do app.',
     atualizar: 'Atualizar',
     conteudos: 'Conteúdos',
@@ -329,6 +332,11 @@ const TEXTOS = {
     metaSemanal: 'Weekly goal',
     horasPorSemana: 'Hours per week',
     idioma: 'Language',
+    opcoes: 'Options',
+    tema: 'Theme',
+    modoClaro: 'Light mode',
+    modoEdicao: 'Edit mode',
+    modoEscuro: 'Dark mode',
     remover: 'Remove',
     metaTexto: '{porcentagem}% of the {meta}h goal',
     umDia: '1 day',
@@ -366,8 +374,6 @@ const TEXTOS = {
     nadaAinda: 'Nothing here yet',
     semMaterias: 'Add your first subject in the field above.',
     semEstudo: 'Start a timer in the Focus tab and your chart shows up here.',
-    ativarEscuro: 'Switch to dark mode',
-    ativarClaro: 'Switch to light mode',
     versaoNova: 'A new version of the app is available.',
     atualizar: 'Update',
     conteudos: 'Topics',
@@ -680,10 +686,9 @@ function aplicarTema() {
   }
 
   // O CSS mostra a lua no modo claro e o sol no modo escuro
-  const botao = pegarElemento("btn-tema");
-  const descricao = traduzir(escuro ? "ativarClaro" : "ativarEscuro");
-  botao.title = descricao;
-  botao.setAttribute("aria-label", descricao);
+  for (const botao of document.querySelectorAll("[data-escolha-tema]")) {
+    botao.setAttribute("aria-pressed", String((botao.dataset.escolhaTema === "escuro") === escuro));
+  }
 }
 
 /* ---------- Funções de apoio ---------- */
@@ -3224,15 +3229,48 @@ for (const botao of document.querySelectorAll("[data-idioma]")) {
   };
 }
 
+/* ---------- Menu de opções: edição, tema e idioma ---------- */
+function mostrarOpcoes(aberto) {
+  pegarElemento("lista-opcoes").hidden = !aberto;
+  pegarElemento("btn-opcoes").setAttribute("aria-expanded", String(aberto));
+  if (!aberto) {
+    pegarElemento("menu-tema").open = false;
+    pegarElemento("menu-idioma").open = false;
+  }
+}
+pegarElemento("btn-opcoes").onclick = () => mostrarOpcoes(pegarElemento("lista-opcoes").hidden);
+// Um de cada vez: abrir tema ou idioma encerra a edição, e ligar a edição fecha as caixinhas
+// (entre tema e idioma, o name="menu" do HTML já fecha o outro)
+for (const titulo of document.querySelectorAll("#lista-opcoes summary")) {
+  titulo.addEventListener("click", () => {
+    if (pegarElemento("btn-editar-tela").getAttribute("aria-pressed") === "true") {
+      pegarElemento("btn-concluir-edicao").click();
+    }
+  });
+}
+pegarElemento("btn-editar-tela").addEventListener("click", () => {
+  for (const menu of document.querySelectorAll("#lista-opcoes details")) menu.open = false;
+});
+
+// O grupo só fecha nos três pontinhos. Clicar fora fecha apenas as caixinhas de tema e idioma
+document.addEventListener("pointerdown", (evento) => {
+  for (const menu of document.querySelectorAll("#lista-opcoes details[open]")) {
+    if (!menu.contains(evento.target)) menu.open = false;
+  }
+});
+
 pegarElemento("btn-exemplo").onclick = () => {
   removerExemplo();
   salvarDados();
 };
 
-pegarElemento("btn-tema").onclick = () => {
-  estado.tema = temaAtual() === "escuro" ? "claro" : "escuro";
-  salvarDados();
-};
+for (const botao of document.querySelectorAll("[data-escolha-tema]")) {
+  botao.onclick = () => {
+    estado.tema = botao.dataset.escolhaTema;
+    pegarElemento("menu-tema").open = false; // fecha o menu
+    salvarDados();
+  };
+}
 
 pegarElemento("form-bloco").onsubmit = (evento) => {
   evento.preventDefault();

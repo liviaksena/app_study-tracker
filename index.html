@@ -7,18 +7,39 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <button id="btn-tema" type="button">
-    <svg class="icone lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>
-    <svg class="icone sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
-  </button>
+  <div id="opcoes">
+    <button id="btn-opcoes" type="button" aria-label="Opções" data-rotulo="opcoes" aria-expanded="false" aria-controls="lista-opcoes">
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+    </button>
+    <div id="lista-opcoes" hidden>
+      <button id="btn-editar-tela" type="button">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>
+        <span id="rotulo-edicao" data-texto="modoEdicao">Modo edição</span>
+      </button>
+      <details id="menu-tema" name="menu">
+        <summary id="btn-tema" aria-label="Tema" data-rotulo="tema">
+        <svg class="icone lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>
+        <svg class="icone sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+        </summary>
+        <div>
+          <button type="button" data-escolha-tema="claro" data-texto="modoClaro">Modo claro</button>
+          <button type="button" data-escolha-tema="escuro" data-texto="modoEscuro">Modo escuro</button>
+        </div>
+      </details>
+      <details id="menu-idioma" name="menu">
+        <summary aria-label="Idioma" data-rotulo="idioma"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></summary>
+        <div>
+          <button type="button" data-idioma="pt-BR" lang="pt-BR">Português (BR)</button>
+          <button type="button" data-idioma="en" lang="en">English</button>
+        </div>
+      </details>
+    </div>
+  </div>
 
   <button id="btn-tutorial" type="button">
     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
   </button>
 
-  <button id="btn-editar-tela" type="button">
-    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>
-  </button>
   <div id="barra-edicao" role="status" hidden>
     <span data-texto="dicaEdicao">Arraste os blocos ou use as setas.</span>
     <button id="btn-restaurar-tela" type="button" data-texto="restaurarPadrao">Restaurar padrão</button>
@@ -58,14 +79,6 @@
       <button id="tour-proximo" type="button">Próximo</button>
     </div>
   </dialog>
-
-  <details id="menu-idioma">
-    <summary aria-label="Idioma" data-rotulo="idioma"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></summary>
-    <div>
-      <button type="button" data-idioma="pt-BR" lang="pt-BR">Português (BR)</button>
-      <button type="button" data-idioma="en" lang="en">English</button>
-    </div>
-  </details>
 
   <main>
     <header>
