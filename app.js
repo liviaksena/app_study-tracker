@@ -269,7 +269,10 @@ const TEXTOS = {
     faltaUm: 'Faltam {pontos} pontos: tire {nota} no bimestre que resta para passar direto.',
     faltamVarios: 'Faltam {pontos} pontos: média {nota} nos {quantos} bimestres que restam para passar direto.',
     aprovacaoGarantida: 'Você já passou direto. Parabéns!',
-    vaiParaExame: 'Faltaram {pontos} pontos para passar direto. O exame ainda é uma chance.',
+    vaiParaExame: 'Faltaram {pontos} pontos para passar direto.',
+    exameGarantido: 'Você tem direito ao exame.',
+    faltaParaExame: 'Para ter direito ao exame: média {nota} no que falta.',
+    semExame: 'Não dá mais para alcançar a média {minima}, necessária para o exame.',
     duracao: 'Duração',
     anual: 'Anual',
     semestre1: 'Semestral (1º e 2º bimestres)',
@@ -542,7 +545,10 @@ const TEXTOS = {
     faltaUm: '{pontos} points to go: score {nota} in the remaining term to pass without a final exam.',
     faltamVarios: '{pontos} points to go: average {nota} in the {quantos} remaining terms to pass without a final exam.',
     aprovacaoGarantida: 'You have already passed. Congratulations!',
-    vaiParaExame: '{pontos} points short of passing directly. The final exam is still a chance.',
+    vaiParaExame: '{pontos} points short of passing directly.',
+    exameGarantido: 'You qualify for the final exam.',
+    faltaParaExame: 'To qualify for the final exam: average {nota} in what is left.',
+    semExame: 'The average of {minima} needed for the final exam is out of reach.',
     duracao: 'Length',
     anual: 'Full year',
     semestre1: 'One semester (terms 1 and 2)',
@@ -1458,6 +1464,8 @@ function calcularMedia(notas) {
 
 const MEDIA_PARA_PASSAR = 7; // média para passar direto, sem exame
 
+const MEDIA_PARA_EXAME = 3; // média mínima para ter direito ao exame
+
 // Quanto falta para a aprovação direta: 28 pontos nas anuais e 14 nas semestrais
 function situacaoDaMateria(materia) {
   const bimestres = bimestresDa(materia);
@@ -1474,7 +1482,16 @@ function situacaoDaMateria(materia) {
   // Arredonda para cima, para a nota sugerida nunca ficar abaixo do necessário
   const nota = quantos ? Math.ceil(arredondar((pontos / quantos) * 100)) / 100 : 0;
 
-  return { alvo, total, pontos, quantos, nota, chave, temNotas: notas.length > 0 };
+  // Só interessa o exame quando já não dá mais para passar direto
+  let exame = null;
+  if (chave === "vaiParaExame") {
+    const faltam = arredondar(MEDIA_PARA_EXAME * bimestres.length - total);
+    if (faltam <= 0) exame = { chave: "exameGarantido" };
+    else if (faltam > quantos * 10) exame = { chave: "semExame" };
+    else exame = { chave: "faltaParaExame", nota: Math.ceil(arredondar((faltam / quantos) * 100)) / 100 };
+  }
+
+  return { alvo, total, pontos, quantos, nota, exame, chave, temNotas: notas.length > 0 };
 }
 
 // Aceita "7", "7,5" ou "7.5". Deixar o campo vazio apaga a nota
@@ -1547,6 +1564,11 @@ function atualizarNotas() {
     if (situacao.temNotas) {
       item.append(criarElemento("span", traduzir(situacao.chave, {
         pontos: formatarNota(situacao.pontos), nota: formatarNota(situacao.nota), quantos: situacao.quantos,
+      })));
+    }
+    if (situacao.exame) {
+      item.append(criarElemento("small", traduzir(situacao.exame.chave, {
+        nota: formatarNota(situacao.exame.nota ?? 0), minima: MEDIA_PARA_EXAME,
       })));
     }
     return item;
