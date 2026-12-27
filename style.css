@@ -636,18 +636,3 @@ nav { border: 1px solid var(--borda); }
 .resumo div:nth-child(1), .resumo div:nth-child(4) { background: color-mix(in srgb, var(--lavanda) 65%, var(--cartao)); }
 .resumo div:nth-child(2), .resumo div:nth-child(3) { background: color-mix(in srgb, var(--lavanda) 32%, var(--cartao)); }
 .resumo span, .resumo small { color: var(--texto); }
-
-/* ---------- Rosa no escuro: vários tons, dos mais claros aos mais fechados ---------- */
-:root[data-tema="escuro"][data-paleta="rosa"] {
-  h1, h2 { color: #ffc4da; }
-  section:not(.resumo) { border-top-color: #ff9ec4; }
-  nav a[aria-current="page"] { background: #f7abc6; color: #3a1426; }
-  .resumo div:nth-child(1) { background: #fbcfe0; color: #3a1426; }
-  .resumo div:nth-child(2) { background: #a83a6a; color: #fff0f6; }
-  .resumo div:nth-child(3) { background: #733054; color: #fff0f6; }
-  .resumo div:nth-child(4) { background: #f291b8; color: #3a1426; }
-  .resumo span, .resumo small { color: inherit; }
-  progress::-webkit-progress-value { background: #ff9ec4; }
-  progress::-moz-progress-bar { background: #ff9ec4; }
-  .barra { background: linear-gradient(#ffc4da, #c95285); }
-}
