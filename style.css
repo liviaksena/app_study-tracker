@@ -367,6 +367,27 @@ li.conteudo { flex-wrap: wrap; }
 li.conteudo label { flex: 1 1 10rem; }
 li.conteudo select { padding: 0.35rem 0.5rem; font-size: var(--texto-p); }
 
+.campo-prova { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+li.conteudo small { width: 100%; }
+
+/* ---------- Calendário ---------- */
+.mes { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--espaco-p); }
+#grade-do-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+#grade-do-mes > span { font-size: 0.75rem; color: var(--texto-suave); }
+button.celula { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 2.75rem; padding: 0.2rem 0; background: var(--fundo); font-weight: 400; }
+button.celula:hover { background: var(--lavanda-clara); }
+button.celula.estudado { background: var(--menta); }
+button.celula.hoje { font-weight: 700; box-shadow: inset 0 0 0 2px var(--lavanda-escura); }
+button.celula[aria-pressed="true"] { background: var(--lavanda); }
+.pontos { display: flex; gap: 2px; height: 0.45rem; }
+.ponto { display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; }
+.ponto.prova { background: #d4577c; }
+.ponto.tarefa { background: #e08a4f; }
+.ponto.plano { background: #8a76d6; }
+.ponto.estudado { background: var(--menta); border: 1px solid var(--texto-suave); }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: var(--texto-p); color: var(--texto-suave); }
+.legenda .ponto { margin-right: 0.35rem; }
+
 /* ---------- Rotina ---------- */
 li.dia { flex-direction: column; align-items: stretch; gap: 0.25rem; }
 li.dia.hoje { border: 2px solid var(--lavanda); }

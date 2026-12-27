@@ -98,6 +98,24 @@
 
     <div class="aba" id="aba-rotina" hidden>
       <section>
+        <h2 data-texto="calendario">Calendário</h2>
+        <div class="mes">
+          <button id="mes-anterior" type="button">‹</button>
+          <strong id="nome-do-mes"></strong>
+          <button id="mes-seguinte" type="button">›</button>
+        </div>
+        <div id="grade-do-mes"></div>
+        <p class="legenda">
+          <span><i class="ponto prova"></i><span data-texto="legendaProva">Prova</span></span>
+          <span><i class="ponto tarefa"></i><span data-texto="legendaTarefa">Tarefa</span></span>
+          <span><i class="ponto plano"></i><span data-texto="legendaPlano">Conteúdo planejado</span></span>
+          <span><i class="ponto estudado"></i><span data-texto="legendaEstudado">Dia com estudo</span></span>
+        </p>
+        <strong id="titulo-do-dia"></strong>
+        <ul id="itens-do-dia"></ul>
+      </section>
+
+      <section>
         <h2 data-texto="minhaSemana">Minha semana</h2>
         <ul id="semana"></ul>
       </section>

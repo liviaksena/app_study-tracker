@@ -22,6 +22,8 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 - Interface em abas: Visão geral, Foco, Rotina, Matérias, e Tarefas e provas
 - Cadastro e edição de matérias, com o tempo total de cada uma
 - Conteúdos dentro de cada matéria, separados em 4 bimestres, com progresso do bimestre e do ano
+- Data da prova por bimestre, com plano de estudo dos conteúdos até a véspera
+- Calendário mensal com provas, tarefas, conteúdos planejados e dias estudados
 - Saudação conforme o horário e guia de primeiros passos
 - Lembretes gentis sobre tarefas, provas e o próximo bloco, e a rotina de hoje na visão geral
 - Rotina semanal editável, com sugestão automática e dias de descanso que não zeram a sequência

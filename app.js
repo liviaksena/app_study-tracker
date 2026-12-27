@@ -13,6 +13,8 @@ let sugestao = null; // rotina sugerida, esperando você confirmar
 let materiaEmEdicao = ""; // matéria cujo nome está sendo editado
 let nomeDigitado = ""; // guarda o que foi digitado caso a tela seja redesenhada
 let materiaParaFocar = ""; // para continuar digitando depois de adicionar um conteúdo
+let mesDoCalendario = 0; // 0 = mês atual, 1 = o próximo, -1 = o anterior
+let diaEscolhido = ""; // dia aberto no calendário ("" = hoje)
 const bimestresAbertos = new Map(); // grupos que você abriu ou fechou nesta visita
 const bimestreDoFormulario = new Map(); // último bimestre escolhido em cada matéria
 let audio = null; // usado para o aviso sonoro
@@ -152,6 +154,22 @@ const TEXTOS = {
     semBimestre: 'Sem bimestre',
     progressoBimestre: '{bimestre}: {feitos} de {total}',
     progressoAno: 'Ano: {feitos} de {total}',
+    dataDaProva: 'Data da prova',
+    confirmarRemoverProva: 'Remover a data desta prova?',
+    estudarHoje: 'estudar hoje',
+    estudarEm: 'estudar em {data}',
+    planoApertado: 'Há mais conteúdos do que dias até a prova, então alguns dias têm mais de um. Vá no seu ritmo.',
+    doPlano: 'do plano',
+    calendario: 'Calendário',
+    mesAnterior: 'Mês anterior',
+    proximoMes: 'Próximo mês',
+    legendaProva: 'Prova',
+    legendaTarefa: 'Tarefa',
+    legendaPlano: 'Conteúdo planejado',
+    legendaEstudado: 'Dia com estudo',
+    tempoEstudado: 'Tempo estudado: {tempo}',
+    nadaNoDia: 'Nada marcado neste dia.',
+    naRotina: 'Rotina: {materia}, {minutos} min',
   },
   en: {
     titulo: 'Study Tracker',
@@ -283,6 +301,22 @@ const TEXTOS = {
     semBimestre: 'No term',
     progressoBimestre: '{bimestre}: {feitos} of {total}',
     progressoAno: 'Year: {feitos} of {total}',
+    dataDaProva: 'Exam date',
+    confirmarRemoverProva: 'Remove the date of this exam?',
+    estudarHoje: 'study today',
+    estudarEm: 'study on {data}',
+    planoApertado: 'There are more topics than days before the exam, so some days have more than one. Go at your own pace.',
+    doPlano: 'from your plan',
+    calendario: 'Calendar',
+    mesAnterior: 'Previous month',
+    proximoMes: 'Next month',
+    legendaProva: 'Exam',
+    legendaTarefa: 'Task',
+    legendaPlano: 'Planned topic',
+    legendaEstudado: 'Day with study',
+    tempoEstudado: 'Time studied: {tempo}',
+    nadaNoDia: 'Nothing on this day.',
+    naRotina: 'Routine: {materia}, {minutos} min',
   },
 };
 
@@ -291,6 +325,7 @@ const TEXTOS = {
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
 //   conteudos: lista de { id, materia, titulo, estudado, bimestre (1 a 4, ou ausente) }
 //   bimestreAtual: de 1 a 4
+//   (provas criadas dentro de uma matéria também têm "bimestre")
 //   rotina:   lista de { id, diaSemana (0 = segunda ... 6 = domingo), materia, minutos }
 //   idioma:   "pt-BR" ou "en"
 //   dispensados: { data, chaves } - lembretes que você adiou hoje
@@ -439,6 +474,7 @@ function atualizarTela() {
   atualizarPrazos();
   atualizarListaDeMaterias();
   atualizarRotina();
+  atualizarCalendario();
   caixasDeDias.forEach(({ rotulo }, dia) => (rotulo.children[1].textContent = nomeDoDia(dia)));
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
@@ -789,6 +825,7 @@ function criarProgressoDaMateria(materia, conteudos) {
 
 // Um grupo que abre e fecha para cada bimestre com conteúdos. O atual começa aberto
 function criarGruposDeBimestre(materia, conteudos) {
+  const plano = planejarMateria(materia);
   return [...BIMESTRES, 0].flatMap((numero) => {
     const doGrupo = conteudos.filter((conteudo) => (conteudo.bimestre ?? 0) === numero);
     if (!doGrupo.length) return [];
@@ -800,8 +837,13 @@ function criarGruposDeBimestre(materia, conteudos) {
 
     const { feitos, total } = contarFeitos(doGrupo);
     const lista = document.createElement("ul");
-    lista.append(...doGrupo.map(criarLinhaDeConteudo));
-    detalhes.append(criarElemento("summary", `${nomeDoBimestre(numero)} · ${feitos}/${total}`), lista);
+    lista.append(...doGrupo.map((conteudo) => criarLinhaDeConteudo(conteudo, plano)));
+    detalhes.append(criarElemento("summary", `${nomeDoBimestre(numero)} · ${feitos}/${total}`));
+    if (numero) detalhes.append(criarCampoDaProva(materia, numero));
+    if (numero === estado.bimestreAtual && plano.apertado) {
+      detalhes.append(criarElemento("small", traduzir("planoApertado")));
+    }
+    detalhes.append(lista);
 
     const item = document.createElement("li");
     item.className = "grupo-bimestre";
@@ -810,7 +852,7 @@ function criarGruposDeBimestre(materia, conteudos) {
   });
 }
 
-function criarLinhaDeConteudo(conteudo) {
+function criarLinhaDeConteudo(conteudo, plano) {
   const caixa = document.createElement("input");
   caixa.type = "checkbox";
   caixa.checked = conteudo.estudado;
@@ -837,6 +879,14 @@ function criarLinhaDeConteudo(conteudo) {
   const linha = document.createElement("li");
   linha.className = conteudo.estudado ? "conteudo concluida" : "conteudo";
   linha.append(rotulo, bimestre, criarBotaoRemover(() => removerConteudo(conteudo)));
+
+  const data = plano.datas.get(conteudo.id);
+  if (data) {
+    const quando = data === formatarDataLocal()
+      ? traduzir("estudarHoje")
+      : traduzir("estudarEm", { data: formatarDataParaTela(data) });
+    linha.append(criarElemento("small", quando));
+  }
   return linha;
 }
 
@@ -912,6 +962,172 @@ function atualizarSelecoesDeMateria() {
   caixa.replaceChildren(...estado.materias.map((materia) => new Option(materia, materia)));
   if (estado.materias.includes(escolhaAnterior)) caixa.value = escolhaAnterior;
   if (!estado.materias.length) caixa.add(new Option(traduzir("adicioneMateria"), ""));
+}
+
+/* ---------- Plano de estudo até a prova ---------- */
+
+function provaDoBimestre(materia, bimestre) {
+  return estado.tarefas.find(
+    (tarefa) => tarefa.tipo === "prova" && tarefa.materia === materia && tarefa.bimestre === bimestre
+  );
+}
+
+// A data informada na matéria é uma prova comum, que também aparece em "Tarefas e provas"
+function definirDataDaProva(materia, bimestre, prazo) {
+  const prova = provaDoBimestre(materia, bimestre);
+  if (!prazo) {
+    if (!prova || !confirm(traduzir("confirmarRemoverProva"))) return atualizarTela();
+    estado.tarefas = estado.tarefas.filter((tarefa) => tarefa !== prova);
+  } else if (prova) {
+    Object.assign(prova, { prazo, concluida: false });
+    delete prova.exemplo;
+  } else {
+    estado.tarefas.push({
+      id: Date.now(), tipo: "prova", titulo: nomeDoBimestre(bimestre), materia, prazo, bimestre, concluida: false,
+    });
+  }
+  salvarDados();
+}
+
+function criarCampoDaProva(materia, bimestre) {
+  const campo = document.createElement("input");
+  campo.type = "date";
+  campo.value = provaDoBimestre(materia, bimestre)?.prazo ?? "";
+  campo.onchange = () => {
+    // Enquanto o ano é digitado, o navegador informa datas como 0002; espera o ano completo
+    if (campo.value && campo.value < "2000") return;
+    definirDataDaProva(materia, bimestre, campo.value);
+  };
+
+  const rotulo = document.createElement("label");
+  rotulo.className = "campo-prova";
+  rotulo.append(criarElemento("span", traduzir("dataDaProva")), campo);
+  return rotulo;
+}
+
+// Os próximos dias de estudo de uma matéria, sem chegar na data "limite"
+function diasDeEstudo(materia, limite, quantidade) {
+  const proximos = [];
+  for (let adiante = 0; adiante < 366; adiante++) {
+    const data = diasAtras(-adiante);
+    const texto = formatarDataLocal(data);
+    if (limite ? texto >= limite : proximos.length >= quantidade * 7) break;
+    proximos.push({ texto, dia: diaDaSemana(data) });
+  }
+
+  // Preferência: dias com bloco da matéria; depois dias com algum bloco; por fim qualquer dia
+  const comBloco = (filtro) => proximos.filter(({ dia }) => estado.rotina.some((b) => b.diaSemana === dia && filtro(b)));
+  const opcoes = [comBloco((b) => b.materia === materia), comBloco(() => true), proximos];
+  return opcoes.find((dias) => dias.length).map((dia) => dia.texto);
+}
+
+// Calculado na hora, sem salvar: quando você marca um conteúdo ou atrasa, o plano se refaz sozinho
+function planejarMateria(materia) {
+  const vazio = { datas: new Map(), apertado: false };
+  const pendentes = estado.conteudos.filter(
+    (c) => c.materia === materia && !c.estudado && c.bimestre === estado.bimestreAtual
+  );
+  const prova = provaDoBimestre(materia, estado.bimestreAtual);
+  const limite = prova && !prova.concluida ? prova.prazo : "";
+  if (!pendentes.length || (limite && limite <= formatarDataLocal())) return vazio;
+
+  const dias = diasDeEstudo(materia, limite, pendentes.length);
+  const datas = new Map(
+    pendentes.map((conteudo, i) => {
+      // Com prova, espalha até a véspera; sem prova, um por dia de estudo
+      const posicao = limite ? Math.floor((i * dias.length) / pendentes.length) : i;
+      return [conteudo.id, dias[posicao]];
+    })
+  );
+  return { datas, apertado: Boolean(limite) && pendentes.length > dias.length };
+}
+
+// Todos os conteúdos planejados, de todas as matérias, com a data de cada um
+function listarPlano() {
+  return estado.materias.flatMap((materia) => {
+    const { datas } = planejarMateria(materia);
+    return estado.conteudos
+      .filter((conteudo) => datas.has(conteudo.id))
+      .map((conteudo) => ({ materia, titulo: conteudo.titulo, data: datas.get(conteudo.id) }));
+  });
+}
+
+/* ---------- Calendário ---------- */
+
+function atualizarCalendario() {
+  const hoje = formatarDataLocal();
+  const agora = new Date();
+  const primeiro = new Date(agora.getFullYear(), agora.getMonth() + mesDoCalendario, 1);
+  const total = new Date(primeiro.getFullYear(), primeiro.getMonth() + 1, 0).getDate();
+  const escolhido = diaEscolhido || hoje;
+  const plano = listarPlano();
+
+  const nomeDoMes = primeiro.toLocaleDateString(estado.idioma, { month: "long", year: "numeric" });
+  pegarElemento("nome-do-mes").textContent = nomeDoMes.charAt(0).toUpperCase() + nomeDoMes.slice(1);
+  pegarElemento("mes-anterior").setAttribute("aria-label", traduzir("mesAnterior"));
+  pegarElemento("mes-seguinte").setAttribute("aria-label", traduzir("proximoMes"));
+
+  const cabecalho = DIAS.map((dia) => criarElemento("span", nomeDoDia(dia).slice(0, 3)));
+  const espacos = Array.from({ length: diaDaSemana(primeiro) }, () => criarElemento("span", ""));
+  const celulas = Array.from({ length: total }, (_, i) => {
+    const data = formatarDataLocal(new Date(primeiro.getFullYear(), primeiro.getMonth(), i + 1));
+    const itens = estado.tarefas.filter((tarefa) => tarefa.prazo === data && !tarefa.concluida);
+    const marcas = [
+      itens.some((t) => t.tipo === "prova") && "prova",
+      itens.some((t) => t.tipo !== "prova") && "tarefa",
+      plano.some((p) => p.data === data) && "plano",
+    ].filter(Boolean);
+    const estudou = estado.sessoes.some((sessao) => sessao.data === data);
+
+    const celula = document.createElement("button");
+    celula.type = "button";
+    celula.className = ["celula", estudou && "estudado", data === hoje && "hoje"].filter(Boolean).join(" ");
+    celula.setAttribute("aria-pressed", String(data === escolhido));
+    celula.setAttribute("aria-label", [
+      formatarDataParaTela(data),
+      ...marcas.map((marca) => traduzir(`legenda${marca.charAt(0).toUpperCase()}${marca.slice(1)}`)),
+      estudou ? traduzir("legendaEstudado") : "",
+    ].filter(Boolean).join(", "));
+    celula.onclick = () => {
+      diaEscolhido = data;
+      atualizarCalendario();
+    };
+
+    const pontos = document.createElement("span");
+    pontos.className = "pontos";
+    pontos.append(...marcas.map((marca) => {
+      const ponto = criarElemento("i", "");
+      ponto.className = `ponto ${marca}`;
+      return ponto;
+    }));
+    celula.append(criarElemento("span", String(i + 1)), pontos);
+    return celula;
+  });
+  pegarElemento("grade-do-mes").replaceChildren(...cabecalho, ...espacos, ...celulas);
+  atualizarDiaEscolhido(escolhido, plano);
+}
+
+function atualizarDiaEscolhido(data, plano) {
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const segundos = somarSegundos(estado.sessoes.filter((sessao) => sessao.data === data));
+  const blocos = data >= formatarDataLocal()
+    ? estado.rotina.filter((bloco) => bloco.diaSemana === diaDaSemana(new Date(ano, mes - 1, dia)))
+    : [];
+
+  const linhas = [
+    ...estado.tarefas.filter((tarefa) => tarefa.prazo === data).map(descreverTarefa),
+    ...plano.filter((p) => p.data === data).map((p) => `${p.materia} · ${p.titulo} (${traduzir("doPlano")})`),
+    ...blocos.map((bloco) => traduzir("naRotina", { materia: bloco.materia, minutos: bloco.minutos })),
+    ...(segundos ? [traduzir("tempoEstudado", { tempo: formatarTempo(segundos) })] : []),
+  ];
+  pegarElemento("titulo-do-dia").textContent = formatarDataParaTela(data);
+  pegarElemento("itens-do-dia").replaceChildren(
+    ...(linhas.length ? linhas : [traduzir("nadaNoDia")]).map((texto) => {
+      const item = document.createElement("li");
+      item.append(criarElemento("span", texto));
+      return item;
+    })
+  );
 }
 
 /* ---------- Rotina ---------- */
@@ -1245,10 +1461,20 @@ function atualizarRotinaDeHoje() {
     return item;
   });
 
+  const hoje = formatarDataLocal();
+  const planejados = listarPlano().filter((p) => p.data === hoje).map((p) => {
+    const item = document.createElement("li");
+    item.append(criarElemento("span", `${p.materia} · ${p.titulo}`), criarElemento("small", traduzir("doPlano")));
+    return item;
+  });
+
   // Sem rotina: convite para montar. Com rotina, mas nada hoje: descanso
-  if (!estado.rotina.length) return preencherLista("rotina-hoje", [], traduzir("semRotinaHoje"));
+  if (!estado.rotina.length && !planejados.length) {
+    return preencherLista("rotina-hoje", [], traduzir("semRotinaHoje"));
+  }
+  const todos = [...itens, ...planejados];
   pegarElemento("rotina-hoje").replaceChildren(
-    ...(itens.length ? itens : [criarElemento("li", traduzir("descanso"))])
+    ...(todos.length ? todos : [criarElemento("li", traduzir("descanso"))])
   );
 }
 
@@ -1534,6 +1760,18 @@ pegarElemento("bimestre-atual").onchange = (evento) => {
   bimestreDoFormulario.clear();
   salvarDados();
 };
+
+function mudarMes(passo) {
+  mesDoCalendario += passo;
+  const agora = new Date();
+  // Ao trocar de mês, abre o dia 1 dele (no mês atual, volta para hoje)
+  diaEscolhido = mesDoCalendario
+    ? formatarDataLocal(new Date(agora.getFullYear(), agora.getMonth() + mesDoCalendario, 1))
+    : "";
+  atualizarCalendario();
+}
+pegarElemento("mes-anterior").onclick = () => mudarMes(-1);
+pegarElemento("mes-seguinte").onclick = () => mudarMes(1);
 
 pegarElemento("meta").onchange = (evento) => {
   const horas = Number(evento.target.value);
