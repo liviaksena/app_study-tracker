@@ -19,9 +19,10 @@ Feito apenas com HTML, CSS e JavaScript, sem frameworks e sem instalar nada.
 - Modo Pomodoro na aba Foco: 25 minutos de estudo e 5 de pausa
 - Botão para carregar (e depois remover) dados de exemplo
 - Idioma em português (BR) ou inglês, escolhido no botão 🌐
-- Interface em abas: Visão geral, Foco, Rotina, Matérias, e Tarefas e provas
+- Interface em abas: Visão geral, Foco, Rotina, Matérias, e Provas e notas
 - Cadastro e edição de matérias, com o tempo total de cada uma
 - Conteúdos dentro de cada matéria, separados em 4 bimestres, com progresso do bimestre e do ano
+- Matérias anuais ou semestrais, e notas por bimestre com média e quanto falta para passar direto (média 7)
 - Data da prova por bimestre, com plano de estudo dos conteúdos até a véspera
 - Calendário mensal com provas, tarefas, conteúdos planejados e dias estudados
 - Saudação conforme o horário e guia de primeiros passos

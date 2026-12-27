@@ -32,7 +32,7 @@
       <a href="#foco" data-aba="foco"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span data-texto="foco">Foco</span></a>
       <a href="#rotina" data-aba="rotina"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-texto="rotina">Rotina</span></a>
       <a href="#materias" data-aba="materias"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 20a2 2 0 0 0 2 1h12v-3"/></svg><span data-texto="materias">Matérias</span></a>
-      <a href="#tarefas" data-aba="tarefas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/></svg><span data-texto="tarefasEProvas">Tarefas e provas</span></a>
+      <a href="#tarefas" data-aba="tarefas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/></svg><span data-texto="provasENotas">Provas e notas</span></a>
     </nav>
 
     <div class="aba" id="aba-geral">
@@ -166,6 +166,12 @@
         </form>
         <ul id="lista-tarefas"></ul>
       </section>
+
+      <section>
+        <h2 data-texto="notas">Notas</h2>
+        <p id="media-geral"></p>
+        <ul id="lista-notas"></ul>
+      </section>
     </div>
 
     <div class="aba" id="aba-materias" hidden>
@@ -173,6 +179,7 @@
         <h2 data-texto="materias">Matérias</h2>
         <form id="form-materia">
           <input id="nova-materia" placeholder="Ex.: Matemática" data-dica="exMateria" maxlength="40" required>
+          <select id="duracao-materia" aria-label="Duração" data-rotulo="duracao"></select>
           <button data-texto="adicionar">Adicionar</button>
         </form>
         <label class="linha-bimestre"><span data-texto="bimestreAtual">Bimestre atual</span>

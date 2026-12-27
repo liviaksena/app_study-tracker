@@ -63,7 +63,7 @@ const TEXTOS = {
     confirmarRemoverItem: 'Remover este item?',
     semPrazos: 'As tarefas e provas com data aparecem aqui.',
     pareCronometro: 'Pare o cronômetro antes de remover esta matéria.',
-    confirmarRemoverMateria: 'Remover "{materia}", os conteúdos e os blocos dela? O tempo já estudado continua contando nos totais.',
+    confirmarRemoverMateria: 'Remover "{materia}", os conteúdos, os blocos e as notas dela? O tempo já estudado continua contando nos totais.',
     semMateria: 'Sem matéria',
     adicioneMateria: 'Adicione uma matéria',
     adicionePrimeiro: 'Adicione uma matéria primeiro.',
@@ -154,6 +154,24 @@ const TEXTOS = {
     semBimestre: 'Sem bimestre',
     progressoBimestre: '{bimestre}: {feitos} de {total}',
     progressoAno: 'Ano: {feitos} de {total}',
+    notas: 'Notas',
+    provasENotas: 'Provas e notas',
+    provaEm: 'prova em {data}',
+    totalDePontos: 'Total: {total} de {alvo} pontos',
+    faltaUm: 'Faltam {pontos} pontos: tire {nota} no bimestre que resta para passar direto.',
+    faltamVarios: 'Faltam {pontos} pontos: média {nota} nos {quantos} bimestres que restam para passar direto.',
+    aprovacaoGarantida: 'Você já passou direto. Parabéns!',
+    vaiParaExame: 'Faltaram {pontos} pontos para passar direto. O exame ainda é uma chance.',
+    duracao: 'Duração',
+    anual: 'Anual',
+    semestre1: 'Semestral (1º e 2º bimestres)',
+    semestre2: 'Semestral (3º e 4º bimestres)',
+    notaDe: 'Nota de {materia}, {bimestre}',
+    media: 'Média até agora: {nota}',
+    mediaGeral: 'Média geral até agora: {nota}',
+    semNota: 'Nenhuma nota ainda',
+    notaInvalida: 'Digite uma nota de 0 a 10.',
+    semMateriaNotas: 'Cadastre uma matéria na aba Matérias para registrar as notas.',
     dataDaProva: 'Data da prova',
     confirmarRemoverProva: 'Remover a data desta prova?',
     estudarHoje: 'estudar hoje',
@@ -210,7 +228,7 @@ const TEXTOS = {
     confirmarRemoverItem: 'Remove this item?',
     semPrazos: 'Tasks and exams with a date show up here.',
     pareCronometro: 'Stop the timer before removing this subject.',
-    confirmarRemoverMateria: 'Remove "{materia}", its topics and routine blocks? Time already studied still counts in the totals.',
+    confirmarRemoverMateria: 'Remove "{materia}", its topics, routine blocks and grades? Time already studied still counts in the totals.',
     semMateria: 'No subject',
     adicioneMateria: 'Add a subject',
     adicionePrimeiro: 'Add a subject first.',
@@ -301,6 +319,24 @@ const TEXTOS = {
     semBimestre: 'No term',
     progressoBimestre: '{bimestre}: {feitos} of {total}',
     progressoAno: 'Year: {feitos} of {total}',
+    notas: 'Grades',
+    provasENotas: 'Exams and grades',
+    provaEm: 'exam on {data}',
+    totalDePontos: 'Total: {total} of {alvo} points',
+    faltaUm: '{pontos} points to go: score {nota} in the remaining term to pass without a final exam.',
+    faltamVarios: '{pontos} points to go: average {nota} in the {quantos} remaining terms to pass without a final exam.',
+    aprovacaoGarantida: 'You have already passed. Congratulations!',
+    vaiParaExame: '{pontos} points short of passing directly. The final exam is still a chance.',
+    duracao: 'Length',
+    anual: 'Full year',
+    semestre1: 'One semester (terms 1 and 2)',
+    semestre2: 'One semester (terms 3 and 4)',
+    notaDe: '{materia} grade, {bimestre}',
+    media: 'Average so far: {nota}',
+    mediaGeral: 'Overall average so far: {nota}',
+    semNota: 'No grades yet',
+    notaInvalida: 'Enter a grade from 0 to 10.',
+    semMateriaNotas: 'Add a subject in the Subjects tab to record grades.',
     dataDaProva: 'Exam date',
     confirmarRemoverProva: 'Remove the date of this exam?',
     estudarHoje: 'study today',
@@ -325,6 +361,8 @@ const TEXTOS = {
 //   sessoes:  lista de { id, materia, data: "AAAA-MM-DD", segundos }
 //   conteudos: lista de { id, materia, titulo, estudado, bimestre (1 a 4, ou ausente) }
 //   bimestreAtual: de 1 a 4
+//   duracoes: { materia: "anual", "s1" ou "s2" } (ausente = anual)
+//   notas:    { materia: { bimestre: nota de 0 a 10 } }
 //   (provas criadas dentro de uma matéria também têm "bimestre")
 //   rotina:   lista de { id, diaSemana (0 = segunda ... 6 = domingo), materia, minutos }
 //   idioma:   "pt-BR" ou "en"
@@ -341,7 +379,7 @@ let estado = carregarDados();
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, bimestreAtual: 1 };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, bimestreAtual: 1, duracoes: {}, notas: {} };
 }
 
 function carregarDados() {
@@ -475,6 +513,7 @@ function atualizarTela() {
   atualizarListaDeMaterias();
   atualizarRotina();
   atualizarCalendario();
+  atualizarNotas();
   caixasDeDias.forEach(({ rotulo }, dia) => (rotulo.children[1].textContent = nomeDoDia(dia)));
   atualizarSelecoesDeMateria();
   atualizarControlesDoTimer();
@@ -703,9 +742,19 @@ function atualizarListaDeMaterias() {
       cabecalho.append(criarElemento("span", texto), botoes);
     }
 
+    const duracao = document.createElement("select");
+    duracao.setAttribute("aria-label", traduzir("duracao"));
+    duracao.append(...opcoesDeDuracao());
+    duracao.value = duracaoDa(nomeDaMateria);
+    duracao.onchange = () => {
+      estado.duracoes[nomeDaMateria] = duracao.value;
+      bimestreDoFormulario.delete(nomeDaMateria);
+      salvarDados();
+    };
+
     const item = document.createElement("li");
     item.className = "materia";
-    item.append(cabecalho);
+    item.append(cabecalho, duracao);
 
     if (conteudos.length) item.append(...criarProgressoDaMateria(nomeDaMateria, conteudos));
 
@@ -730,6 +779,10 @@ function atualizarListaDeMaterias() {
   });
 
   preencherLista("lista-materias", itens, traduzir("semMaterias"));
+  const novaDuracao = pegarElemento("duracao-materia");
+  const duracaoEscolhida = novaDuracao.value;
+  novaDuracao.replaceChildren(...opcoesDeDuracao());
+  novaDuracao.value = duracaoEscolhida || "anual";
   campoParaFocar?.focus(); // só funciona depois que o campo está na tela
   materiaParaFocar = "";
 }
@@ -779,6 +832,11 @@ function renomearMateria(antigo, novo) {
     if (item.materia === antigo) item.materia = novo;
   }
   if (estado.timer?.materia === antigo) estado.timer.materia = novo;
+  for (const porMateria of [estado.duracoes, estado.notas]) {
+    if (antigo === novo || porMateria[antigo] === undefined) continue;
+    porMateria[novo] = porMateria[antigo];
+    delete porMateria[antigo];
+  }
   // Uma matéria de exemplo que você renomeou passa a ser sua
   estado.materiasDeExemplo = estado.materiasDeExemplo?.filter((materia) => materia !== antigo);
 
@@ -797,8 +855,23 @@ function nomeDoBimestre(numero) {
   return numero ? traduzir("nomeBimestre", { n: numero }) : traduzir("semBimestre");
 }
 
-function opcoesDeBimestre() {
-  return BIMESTRES.map((numero) => new Option(nomeDoBimestre(numero), numero));
+function opcoesDeBimestre(numeros = BIMESTRES) {
+  return numeros.map((numero) => new Option(nomeDoBimestre(numero), numero));
+}
+
+function duracaoDa(materia) {
+  return estado.duracoes[materia] ?? "anual";
+}
+
+// Uma matéria semestral dura só 2 bimestres
+function bimestresDa(materia) {
+  return { s1: [1, 2], s2: [3, 4] }[duracaoDa(materia)] ?? BIMESTRES;
+}
+
+function opcoesDeDuracao() {
+  return [["anual", "anual"], ["s1", "semestre1"], ["s2", "semestre2"]].map(
+    ([valor, texto]) => new Option(traduzir(texto), valor)
+  );
 }
 
 function contarFeitos(conteudos) {
@@ -867,7 +940,9 @@ function criarLinhaDeConteudo(conteudo, plano) {
   // Permite mudar de bimestre, e dar um aos conteúdos antigos
   const bimestre = document.createElement("select");
   bimestre.setAttribute("aria-label", traduzir("bimestre"));
-  bimestre.append(...(conteudo.bimestre ? [] : [new Option(nomeDoBimestre(0), "")]), ...opcoesDeBimestre());
+  // Se a duração mudou, o bimestre antigo do conteúdo continua na lista
+  const numeros = BIMESTRES.filter((n) => bimestresDa(conteudo.materia).includes(n) || n === conteudo.bimestre);
+  bimestre.append(...(conteudo.bimestre ? [] : [new Option(nomeDoBimestre(0), "")]), ...opcoesDeBimestre(numeros));
   bimestre.value = conteudo.bimestre ?? "";
   bimestre.onchange = () => {
     conteudo.bimestre = Number(bimestre.value);
@@ -899,8 +974,10 @@ function criarFormularioDeConteudo(materia) {
 
   const bimestre = document.createElement("select");
   bimestre.setAttribute("aria-label", traduzir("bimestre"));
-  bimestre.append(...opcoesDeBimestre());
-  bimestre.value = bimestreDoFormulario.get(materia) ?? estado.bimestreAtual;
+  const numeros = bimestresDa(materia);
+  bimestre.append(...opcoesDeBimestre(numeros));
+  bimestre.value = bimestreDoFormulario.get(materia)
+    ?? (numeros.includes(estado.bimestreAtual) ? estado.bimestreAtual : numeros[0]);
   bimestre.onchange = () => bimestreDoFormulario.set(materia, Number(bimestre.value));
 
   const formulario = document.createElement("form");
@@ -940,6 +1017,8 @@ function removerMateria(nomeDaMateria) {
   }
   if (!confirm(traduzir("confirmarRemoverMateria", { materia: nomeDaMateria }))) return;
   estado.materias = estado.materias.filter((materia) => materia !== nomeDaMateria);
+  delete estado.duracoes[nomeDaMateria];
+  delete estado.notas[nomeDaMateria];
   estado.conteudos = estado.conteudos.filter((conteudo) => conteudo.materia !== nomeDaMateria);
   estado.rotina = estado.rotina.filter((bloco) => bloco.materia !== nomeDaMateria);
   sugestao = null;
@@ -1130,6 +1209,117 @@ function atualizarDiaEscolhido(data, plano) {
   );
 }
 
+/* ---------- Notas ---------- */
+
+function formatarNota(nota) {
+  return nota.toLocaleString(estado.idioma, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
+function calcularMedia(notas) {
+  return notas.reduce((soma, nota) => soma + nota, 0) / notas.length;
+}
+
+const MEDIA_PARA_PASSAR = 7; // média para passar direto, sem exame
+
+// Quanto falta para a aprovação direta: 28 pontos nas anuais e 14 nas semestrais
+function situacaoDaMateria(materia) {
+  const bimestres = bimestresDa(materia);
+  const notas = bimestres.map((n) => estado.notas[materia]?.[n]).filter((nota) => nota !== undefined);
+  const arredondar = (valor) => Math.round(valor * 100) / 100; // evita sobras como 0.0000001
+  const alvo = MEDIA_PARA_PASSAR * bimestres.length;
+  const total = arredondar(notas.reduce((soma, nota) => soma + nota, 0));
+  const pontos = arredondar(alvo - total);
+  const quantos = bimestres.length - notas.length;
+
+  let chave = quantos === 1 ? "faltaUm" : "faltamVarios";
+  if (pontos <= 0) chave = "aprovacaoGarantida";
+  else if (pontos > quantos * 10) chave = "vaiParaExame"; // nem com 10 em tudo daria
+  // Arredonda para cima, para a nota sugerida nunca ficar abaixo do necessário
+  const nota = quantos ? Math.ceil(arredondar((pontos / quantos) * 100)) / 100 : 0;
+
+  return { alvo, total, pontos, quantos, nota, chave, temNotas: notas.length > 0 };
+}
+
+// Aceita "7", "7,5" ou "7.5". Deixar o campo vazio apaga a nota
+function definirNota(materia, bimestre, texto) {
+  const digitado = texto.trim();
+  const nota = Number(digitado.replace(",", "."));
+  if (digitado && !(nota >= 0 && nota <= 10)) {
+    alert(traduzir("notaInvalida"));
+    return atualizarTela();
+  }
+  const daMateria = { ...estado.notas[materia] };
+  if (digitado) daMateria[bimestre] = nota;
+  else delete daMateria[bimestre];
+
+  if (Object.keys(daMateria).length) estado.notas[materia] = daMateria;
+  else delete estado.notas[materia];
+  salvarDados();
+}
+
+function atualizarNotas() {
+  const todas = [];
+  const itens = estado.materias.map((materia) => {
+    const notas = estado.notas[materia] ?? {};
+    const linhas = BIMESTRES.filter((n) => bimestresDa(materia).includes(n) || notas[n] !== undefined).map((numero) => {
+      const campo = document.createElement("input");
+      campo.inputMode = "decimal";
+      campo.maxLength = 5;
+      campo.value = notas[numero] === undefined ? "" : formatarNota(notas[numero]);
+      campo.setAttribute("aria-label", traduzir("notaDe", { materia, bimestre: nomeDoBimestre(numero) }));
+      campo.onchange = () => definirNota(materia, numero, campo.value);
+
+      const barra = document.createElement("progress");
+      barra.max = 10;
+      barra.value = notas[numero] ?? 0;
+      barra.setAttribute("aria-hidden", "true");
+
+      const linha = document.createElement("li");
+      linha.className = "nota";
+      linha.append(criarElemento("span", nomeDoBimestre(numero)), barra, campo);
+      const prazo = provaDoBimestre(materia, numero)?.prazo;
+      if (prazo) linha.append(criarElemento("small", traduzir("provaEm", { data: formatarDataParaTela(prazo) })));
+      return linha;
+    });
+
+    const registradas = Object.values(notas);
+    todas.push(...registradas);
+    const lista = document.createElement("ul");
+    lista.append(...linhas);
+
+    const situacao = situacaoDaMateria(materia);
+    const barraDoTotal = document.createElement("progress");
+    barraDoTotal.max = situacao.alvo;
+    barraDoTotal.value = Math.min(situacao.total, situacao.alvo);
+    barraDoTotal.setAttribute("aria-label", materia);
+
+    const item = document.createElement("li");
+    item.className = "materia";
+    item.append(
+      criarElemento("strong", materia),
+      criarElemento("small", traduzir({ s1: "semestre1", s2: "semestre2" }[duracaoDa(materia)] ?? "anual")),
+      lista,
+      criarElemento("small", registradas.length
+        ? traduzir("media", { nota: formatarNota(calcularMedia(registradas)) })
+        : traduzir("semNota")),
+      barraDoTotal,
+      criarElemento("small", traduzir("totalDePontos", {
+        total: formatarNota(situacao.total), alvo: situacao.alvo,
+      }))
+    );
+    if (situacao.temNotas) {
+      item.append(criarElemento("span", traduzir(situacao.chave, {
+        pontos: formatarNota(situacao.pontos), nota: formatarNota(situacao.nota), quantos: situacao.quantos,
+      })));
+    }
+    return item;
+  });
+  preencherLista("lista-notas", itens, traduzir("semMateriaNotas"));
+  pegarElemento("media-geral").textContent = todas.length
+    ? traduzir("mediaGeral", { nota: formatarNota(calcularMedia(todas)) })
+    : "";
+}
+
 /* ---------- Rotina ---------- */
 
 const DIAS = [0, 1, 2, 3, 4, 5, 6]; // 0 = segunda
@@ -1247,7 +1437,9 @@ function atualizarRotina() {
 // (ou ainda sem bimestre) aparecem mais
 function montarSugestao(dias, minutosPorDia) {
   const blocosPorDia = Math.min(3, Math.max(1, Math.floor(minutosPorDia / 30)));
-  const materias = estado.materias
+  // Matérias semestrais fora do bimestre atual não entram
+  const emCurso = estado.materias.filter((nome) => bimestresDa(nome).includes(estado.bimestreAtual));
+  const materias = (emCurso.length ? emCurso : estado.materias)
     .map((nome) => ({
       nome,
       peso: 1 + estado.conteudos.filter(
@@ -1557,6 +1749,7 @@ function removerExemplo() {
   estado.rotina = estado.rotina.filter((bloco) => !bloco.exemplo);
   const emUso = new Set([...estado.sessoes, ...estado.tarefas, ...estado.conteudos, ...estado.rotina].map((item) => item.materia));
   if (estado.timer) emUso.add(estado.timer.materia);
+  Object.keys(estado.notas).forEach((materia) => emUso.add(materia));
   estado.materias = estado.materias.filter(
     (materia) => !estado.materiasDeExemplo?.includes(materia) || emUso.has(materia)
   );
@@ -1726,6 +1919,7 @@ pegarElemento("form-materia").onsubmit = (evento) => {
   if (jaExiste) return alert(traduzir("materiaExiste"));
 
   estado.materias.push(nome);
+  estado.duracoes[nome] = pegarElemento("duracao-materia").value || "anual";
   evento.target.reset();
   salvarDados();
 };
