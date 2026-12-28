@@ -926,3 +926,9 @@ li.materia li.nota small { font-size: 0.7rem; }
 /* com os três ícones abertos, a mensagem chega para o lado para não ficar embaixo deles */
 body:has(#btn-opcoes[aria-expanded="true"]) #novidades { right: 4.75rem; width: min(17rem, calc(100% - 5.5rem)); }
 @media (prefers-reduced-motion: reduce) { #novidades, #novidades.fora { transition: none; } }
+
+/* ---------- Exportar para o calendário ---------- */
+.exportar { display: grid; gap: 0.6rem; margin-top: var(--espaco-m); justify-items: start; }
+.exportar label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.exportar button { background: var(--lavanda); }
+.exportar small { color: var(--texto-suave); }

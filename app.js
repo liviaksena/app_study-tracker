@@ -306,6 +306,12 @@ const TEXTOS = {
     planoApertado: 'Há mais conteúdos do que dias até a prova, então alguns dias têm mais de um. Vá no seu ritmo.',
     doPlano: 'do plano',
     calendario: 'Calendário',
+    exportarCalendario: 'Exportar para o calendário',
+    incluirRotina: 'Incluir a rotina semanal',
+    inicioEstudos: 'Começo dos estudos',
+    eventoEstudo: 'Estudar',
+    dicaExportar: 'Baixa um arquivo .ics para importar no Google Agenda, Outlook ou Apple. Se mudar algo aqui, a agenda não muda sozinha.',
+    nadaParaExportar: 'Não há provas, tarefas futuras nem rotina para exportar.',
     mesAnterior: 'Mês anterior',
     proximoMes: 'Próximo mês',
     legendaProva: 'Prova',
@@ -598,6 +604,12 @@ const TEXTOS = {
     planoApertado: 'There are more topics than days before the exam, so some days have more than one. Go at your own pace.',
     doPlano: 'from your plan',
     calendario: 'Calendar',
+    exportarCalendario: 'Export to calendar',
+    incluirRotina: 'Include the weekly routine',
+    inicioEstudos: 'Study start time',
+    eventoEstudo: 'Study',
+    dicaExportar: 'Downloads an .ics file to import into Google Calendar, Outlook or Apple. Changes made here do not update your calendar.',
+    nadaParaExportar: 'There are no upcoming exams, tasks or routine to export.',
     mesAnterior: 'Previous month',
     proximoMes: 'Next month',
     legendaProva: 'Exam',
@@ -3183,6 +3195,7 @@ function mudarMes(passo) {
     : "";
   atualizarCalendario();
 }
+pegarElemento("btn-exportar-calendario").onclick = exportarCalendario;
 pegarElemento("mes-anterior").onclick = () => mudarMes(-1);
 pegarElemento("mes-seguinte").onclick = () => mudarMes(1);
 
@@ -3407,6 +3420,95 @@ if (window.location.protocol?.startsWith("http")) {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) procurarVersaoNova();
   });
+}
+
+/* ---------- Exportar para o Google Agenda e outros (arquivo .ics) ---------- */
+
+const SEMANAS_DA_ROTINA = 52; // a rotina se repete por um ano
+
+// Vírgula, ponto e vírgula e quebra de linha têm significado próprio no formato
+const escaparICS = (texto) => String(texto).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+
+// O formato pede linhas de no máximo 75 bytes; a continuação começa com um espaço
+function dobrarLinha(linha) {
+  const partes = [""];
+  let bytes = 0;
+  for (const letra of linha) {
+    const tamanho = new TextEncoder().encode(letra).length;
+    if (bytes + tamanho > 74) {
+      partes.push("");
+      bytes = 0;
+    }
+    partes[partes.length - 1] += letra;
+    bytes += tamanho;
+  }
+  return partes.join("\r\n ");
+}
+
+// Horário sem fuso: vale o relógio de quem importa
+const horarioICS = (data) => `${formatarDataLocal(data).replaceAll("-", "")}T${[data.getHours(), data.getMinutes()]
+  .map((n) => String(n).padStart(2, "0")).join("")}00`;
+
+function diaICS(prazo, somar = 0) {
+  const data = new Date(`${prazo}T12:00:00`);
+  data.setDate(data.getDate() + somar);
+  return formatarDataLocal(data).replaceAll("-", "");
+}
+
+// Provas e tarefas em aberto (de hoje em diante) e, se pedida, a rotina semanal
+function montarCalendario(comRotina, inicio) {
+  const hoje = formatarDataLocal();
+  const carimbo = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+  const eventos = [];
+
+  for (const item of estado.tarefas) {
+    if (item.concluida || !item.prazo || item.prazo < hoje) continue;
+    const nome = [traduzir(item.tipo === "prova" ? "prova" : "tarefa"), item.materia, item.titulo];
+    eventos.push([
+      `UID:item-${item.id}@controle-de-estudos`,
+      `SUMMARY:${escaparICS(`${nome[0]}: ${nome.slice(1).filter(Boolean).join(" - ")}`)}`,
+      `DTSTART;VALUE=DATE:${diaICS(item.prazo)}`,
+      `DTEND;VALUE=DATE:${diaICS(item.prazo, 1)}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Lembrete", "TRIGGER:-P1D", "END:VALARM",
+    ]);
+  }
+
+  if (comRotina) {
+    const [hora, minuto] = inicio.split(":").map(Number);
+    const ocupado = {}; // blocos do mesmo dia vêm um depois do outro
+    for (const bloco of estado.rotina) {
+      const comeco = new Date();
+      comeco.setDate(comeco.getDate() + ((bloco.diaSemana - diaDaSemana(comeco) + 7) % 7));
+      comeco.setHours(hora, minuto + (ocupado[bloco.diaSemana] ?? 0), 0, 0);
+      ocupado[bloco.diaSemana] = (ocupado[bloco.diaSemana] ?? 0) + bloco.minutos;
+      const fim = new Date(comeco.getTime() + bloco.minutos * 60000);
+      eventos.push([
+        `UID:rotina-${bloco.id}@controle-de-estudos`,
+        `SUMMARY:${escaparICS(`${traduzir("eventoEstudo")}: ${bloco.materia}`)}`,
+        `DTSTART:${horarioICS(comeco)}`,
+        `DTEND:${horarioICS(fim)}`,
+        `RRULE:FREQ=WEEKLY;COUNT=${SEMANAS_DA_ROTINA}`,
+      ]);
+    }
+  }
+
+  const linhas = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Controle de Estudos//PT-BR", "CALSCALE:GREGORIAN",
+    ...eventos.flatMap((evento) => ["BEGIN:VEVENT", `DTSTAMP:${carimbo}`, ...evento, "END:VEVENT"]),
+    "END:VCALENDAR",
+  ];
+  return { total: eventos.length, texto: linhas.map(dobrarLinha).join("\r\n") + "\r\n" };
+}
+
+function exportarCalendario() {
+  const comRotina = pegarElemento("exportar-rotina").checked;
+  const { total, texto } = montarCalendario(comRotina, pegarElemento("inicio-estudos").value || "19:00");
+  if (!total) return alert(traduzir("nadaParaExportar"));
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([texto], { type: "text/calendar" }));
+  link.download = "estudos-calendario.ics";
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 /* ---------- Caixinha de novidades ---------- */

@@ -15,6 +15,7 @@ Aplicação web para organizar a rotina de estudos, pensada para estudantes de E
 - **Acompanhamento:** meta semanal, sequência de dias e gráfico dos últimos 7 dias
 - **Tutorial:** boas-vindas com dados de exemplo na primeira visita
 - **Importação:** matérias, conteúdos e provas a partir de um arquivo CSV, com instruções e skill para gerá-lo com IA
+- **Calendário:** exporta provas, tarefas e rotina semanal em `.ics` (Google Agenda, Outlook, Apple)
 - **Backup:** baixar os dados em um arquivo e restaurar depois
 - **Personalização:** blocos da tela reorganizáveis, modo claro e escuro, paletas, fontes e idioma (português ou inglês)
 
