@@ -176,6 +176,11 @@ const TEXTOS = {
     paleta_pessego: 'Pêssego',
     paleta_amarelo: 'Amarelo',
     fonteDoApp: 'Fonte',
+    dicaTamanho: 'Tamanho das letras.',
+    tamanho_pequena: 'Pequena',
+    tamanho_media: 'Média',
+    tamanho_grande: 'Grande',
+    tamanho_enorme: 'Muito grande',
     fundoDoApp: 'Fundo',
     dicaFundo: 'Escolha o desenho que fica atrás dos blocos.',
     fundo_liso: 'Liso',
@@ -474,6 +479,11 @@ const TEXTOS = {
     paleta_pessego: 'Peach',
     paleta_amarelo: 'Yellow',
     fonteDoApp: 'Font',
+    dicaTamanho: 'Text size.',
+    tamanho_pequena: 'Small',
+    tamanho_media: 'Medium',
+    tamanho_grande: 'Large',
+    tamanho_enorme: 'Extra large',
     fundoDoApp: 'Background',
     dicaFundo: 'Choose the drawing behind the blocks.',
     fundo_liso: 'Plain',
@@ -651,7 +661,7 @@ let legendaDoVideo = ""; // o que a demonstração está fazendo agora
 /* ---------- Salvar e carregar ---------- */
 
 function criarDadosIniciais() {
-  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", fundo: "circuitos", novidades: "", bimestreAtual: 1, duracoes: {}, notas: {} };
+  return { materias: [], sessoes: [], conteudos: [], rotina: [], tarefas: [], dispensados: { data: "", chaves: [] }, meta: 10, timer: null, idioma: "pt-BR", modoTimer: "livre", tema: "", guiaDispensado: false, paleta: "lavanda", fonte: "codigo", fundo: "circuitos", tamanho: "media", novidades: "", bimestreAtual: 1, duracoes: {}, notas: {} };
 }
 
 function carregarDados() {
@@ -717,6 +727,10 @@ function aplicarTema() {
   document.documentElement.dataset.paleta = estado.paleta;
   document.documentElement.dataset.fonte = estado.fonte;
   document.documentElement.dataset.fundo = estado.fundo;
+  document.documentElement.dataset.tamanho = estado.tamanho;
+  for (const botao of document.querySelectorAll("[data-escolha-tamanho]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.escolhaTamanho === estado.tamanho));
+  }
   for (const botao of document.querySelectorAll("[data-escolha-fundo]")) {
     botao.setAttribute("aria-pressed", String(botao.dataset.escolhaFundo === estado.fundo));
   }
@@ -3216,6 +3230,13 @@ for (const botao of document.querySelectorAll("[data-escolha-fonte]")) {
 for (const botao of document.querySelectorAll("[data-escolha-fundo]")) {
   botao.onclick = () => {
     estado.fundo = botao.dataset.escolhaFundo;
+    salvarDados();
+  };
+}
+
+for (const botao of document.querySelectorAll("[data-escolha-tamanho]")) {
+  botao.onclick = () => {
+    estado.tamanho = botao.dataset.escolhaTamanho;
     salvarDados();
   };
 }

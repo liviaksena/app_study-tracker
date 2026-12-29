@@ -932,3 +932,18 @@ body:has(#btn-opcoes[aria-expanded="true"]) #novidades { right: 4.75rem; width: 
 .exportar label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .exportar button { background: var(--lavanda); }
 .exportar small { color: var(--texto-suave); }
+
+/* ---------- Tamanho do texto: os tamanhos do app são em rem, então basta mudar a base ---------- */
+:root[data-tamanho="pequena"] { font-size: 87.5%; }
+:root[data-tamanho="grande"] { font-size: 112.5%; }
+:root[data-tamanho="enorme"] { font-size: 125%; }
+/* no menu, o texto cresce pouco: a largura é limitada e "Configurações" não pode ser cortado */
+:root:is([data-tamanho="grande"], [data-tamanho="enorme"]) nav a { font-size: 16px; }
+:root:is([data-tamanho="grande"], [data-tamanho="enorme"]) nav a .icone { width: 20px; height: 20px; }
+@media (min-width: 48rem) {
+  :root:is([data-tamanho="grande"], [data-tamanho="enorme"]) nav a { gap: 10px; padding-inline: 12px; }
+}
+@media (max-width: 47.99rem) {
+  :root:is([data-tamanho="grande"], [data-tamanho="enorme"]) nav { padding-inline: 4px; gap: 2px; }
+  :root:is([data-tamanho="grande"], [data-tamanho="enorme"]) nav a { min-width: 0; padding-inline: 2px; font-size: 11.5px; }
+}
